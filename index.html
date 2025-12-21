@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Psych Engine Lua Editor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-lua.min.js"></script>
+</head>
+
+<body class="bg-slate-900 text-white h-screen flex flex-col overflow-hidden theme-dark">
+
+  <header style="background-color: var(--color-primary);" class="p-3 flex justify-between items-center border-b border-purple-800 z-50 transition-smooth shrink-0 relative">
+    <div class="flex items-center gap-3 shrink-0">
+      <img src="logo.png" alt="Psych Blockly" class="h-8 object-contain" />
+    </div>
+  
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pl-2">
+      <button id="btn-undo" class="header-btn"><i class="fas fa-undo"></i></button>  
+      <button id="btn-redo" class="header-btn"><i class="fas fa-redo"></i></button>  
+      <button id="btn-clear" class="bg-red-700 hover:bg-red-600 px-3 py-1 rounded text-sm font-bold flex items-center gap-1 shrink-0"><i class="fas fa-eraser"></i></button>  
+      <button id="btn-theme" class="header-btn"><i class="fas fa-moon"></i></button>  
+      <button id="btn-settings" class="header-btn"><i class="fas fa-cog"></i></button>  
+      <button id="btn-run" class="bg-emerald-600 hover:bg-emerald-500 px-3 py-1 rounded text-sm font-bold flex items-center gap-1 shrink-0"><i class="fas fa-play"></i></button>
+      <button id="btn-copy" class="bg-sky-600 hover:bg-sky-500 px-3 py-1 rounded text-sm flex items-center gap-1 shrink-0"><i class="fas fa-copy"></i></button>
+      
+      <button id="btn-visualizer" class="bg-indigo-600 hover:bg-indigo-500 px-3 py-1 rounded text-sm font-bold flex items-center gap-1 shrink-0">
+        <i class="fas fa-eye"></i> <span class="hidden md:inline">Visualizar</span>
+      </button>
+  
+      <button id="btn-save" class="header-btn"><i class="fas fa-file-export"></i></button>
+      <button id="btn-load" class="header-btn"><i class="fas fa-file-import"></i></button>
+      <input type="file" id="file-input" accept=".xml" class="hidden" />
+    </div>
+  </header>
+
+  <div class="sm:hidden flex border-b border-slate-700 transition-smooth shrink-0" style="background-color: var(--color-primary);">
+    <button id="tab-blocks" class="flex-1 p-2 text-center text-white font-bold flex items-center justify-center gap-1">
+      <i class="fas fa-cubes"></i> Blocos
+    </button>
+    <button id="tab-code" class="flex-1 p-2 text-center text-slate-200 hover:bg-purple-800 flex items-center justify-center gap-1">
+      <i class="fas fa-code"></i> Código Lua
+    </button>
+  </div>
+
+  <div id="blocklySearchContainer" class="p-2 border-b border-slate-700 transition-smooth shrink-0">
+    <input type="text" id="blocklySearch" placeholder="Pesquisar blocos..." class="w-full p-2 rounded text-sm text-black" />
+  </div>
+
+  <main class="flex-1 flex relative overflow-hidden">
+      <div id="blocklyDiv" class="w-full h-full bg-slate-200 relative z-0"></div>
+  
+      <div id="rightPanelContainer" class="hidden sm:flex flex-col w-full sm:w-96 bg-slate-900 border-l border-slate-700 h-full absolute sm:relative z-10">
+        
+        <div id="codePanel" class="flex flex-col h-full w-full">
+           <div id="presetContainer" class="p-2 border-b border-slate-700 flex gap-2 text-xs overflow-x-auto custom-scrollbar shrink-0" style="background-color: rgba(128, 41, 182, 0.2);">
+              </div>
+
+           <div class="flex-1 relative overflow-auto custom-scrollbar">
+              <pre class="m-0 p-4 language-lua h-full text-sm"><code id="luaCodeOutput">-- O código aparecerá aqui...</code></pre>
+           </div>
+           
+           <div id="warningsContainer" class="hidden p-2 space-y-1 bg-slate-900 border-t border-slate-800 text-xs shrink-0"></div>
+           
+           <div id="consoleOutput" class="h-32 bg-black border-t border-slate-700 p-2 font-mono text-xs overflow-y-auto text-emerald-300 custom-scrollbar shrink-0">
+               <div class="text-slate-500 italic">Console de Debug (Simulação)</div>
+           </div>
+        </div>
+  
+        <div id="visualizerPanel" class="hidden flex-col h-full w-full bg-slate-800">
+          <div class="flex justify-between items-center p-2 border-b border-purple-700 bg-purple-900/20">
+              <span class="font-bold text-sm text-purple-300"><i class="fas fa-eye mr-1"></i> Preview</span>
+              <div class="flex gap-1">
+                  <button id="viz-zoom-out" class="px-2 py-1 bg-slate-700 hover:bg-slate-600 rounded text-xs"><i class="fas fa-minus"></i></button>
+                  <button id="viz-zoom-in" class="px-2 py-1 bg-slate-700 hover:bg-slate-600 rounded text-xs"><i class="fas fa-plus"></i></button>
+                  <button id="viz-fullscreen" class="px-2 py-1 bg-slate-700 hover:bg-slate-600 rounded text-xs" title="Tela Cheia"><i class="fas fa-expand"></i></button>
+                  
+                  <div class="w-px h-4 bg-slate-600 mx-1 self-center"></div>
+
+                  <button id="viz-reset" class="px-2 py-1 bg-slate-700 hover:bg-slate-600 rounded text-xs" title="Resetar Câmera"><i class="fas fa-compress"></i></button>
+                  <button id="viz-grid" class="px-2 py-1 bg-slate-700 hover:bg-slate-600 rounded text-xs" title="Grade"><i class="fas fa-border-all"></i></button>
+                  <!-- NOVO: Botão de Debug -->
+                  <button id="viz-debug" class="px-2 py-1 bg-yellow-700 hover:bg-yellow-600 rounded text-xs" title="Debug Objetos"><i class="fas fa-bug"></i></button>
+                  <button id="viz-close" class="px-2 py-1 bg-red-600 hover:bg-red-500 rounded text-xs ml-2"><i class="fas fa-times"></i></button>
+              </div>
+          </div>
+          
+          <div id="viz-container" class="flex-1 relative overflow-hidden bg-slate-900 cursor-grab active:cursor-grabbing">
+              <canvas id="viz-canvas" class="block w-full h-full"></canvas>
+              
+              <div class="absolute bottom-2 left-2 bg-black/50 px-2 py-1 rounded text-xs text-white pointer-events-none select-none">
+                  <span id="viz-coords">X: 0 | Y: 0</span>
+              </div>
+              <div class="absolute top-2 right-2 bg-black/50 px-2 py-1 rounded text-xs text-slate-300 pointer-events-none select-none">
+                  1280x720
+              </div>
+          </div>
+        </div>
+      </div>
+  </main>
+
+  <div id="confirmModal" class="hidden fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center">
+    <div class="bg-white p-6 rounded-lg shadow-xl w-80 theme-dark:bg-slate-800">
+      <h3 class="text-lg font-bold mb-4">Confirmação</h3>
+      <p id="confirmModalMessage" class="mb-6 text-sm">Tem certeza?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirmCancel" class="px-4 py-2 bg-gray-500 rounded text-white">Cancelar</button>
+        <button id="confirmOk" class="px-4 py-2 bg-purple-600 rounded text-white">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="hidden fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center">
+     <div class="bg-slate-800 p-6 rounded text-white">
+        <h3>Configurações</h3>
+        <select id="lang-selector" class="text-black my-2"></select>
+        <button id="btn-modal-clear" class="bg-red-600 p-2 rounded block w-full">Limpar Workspace</button>
+        <button id="settingsClose" class="mt-4 bg-purple-600 p-2 rounded">Fechar</button>
+     </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 px-3 py-2 rounded text-xs text-white shadow-lg opacity-0 transition-opacity duration-200 z-50" style="background-color: var(--color-primary);"></div>
+
+  <script src="https://unpkg.com/blockly@10.0.0/blockly_compressed.js"></script>
+  <script src="https://unpkg.com/blockly@10.0.0/blocks_compressed.js"></script>
+  <script src="https://unpkg.com/blockly@10.0.0/lua_compressed.js"></script>
+  <script src="https://unpkg.com/blockly@10.0.0/msg/pt-br.js"></script>
+  <script type="module" src="./i18n.js"></script>
+  <script type="module" src="./mobileBlocks.js"></script>
+  <script type="module" src="./mobileGenerators.js"></script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
