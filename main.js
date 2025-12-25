@@ -706,33 +706,288 @@ function getToolboxXml() {
         colour: '160',
         contents: [
           { kind: 'label', text: 'Criação' },
-          { kind: 'block', type: 'fnf_makeLuaSprite' },
-          { kind: 'block', type: 'fnf_makeAnimatedLuaSprite' },
-          { kind: 'block', type: 'fnf_makeGraphic' },
-          { kind: 'block', type: 'fnf_addLuaSprite' },
+          
+          // ✅ makeLuaSprite COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_makeLuaSprite',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              IMAGE: {
+                shadow: { type: 'text', fields: { TEXT: '' } }
+              },
+              X: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              },
+              Y: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              }
+            }
+          },
+          
+          // ✅ makeAnimatedLuaSprite COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_makeAnimatedLuaSprite',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              IMAGE: {
+                shadow: { type: 'text', fields: { TEXT: '' } }
+              },
+              X: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              },
+              Y: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              }
+            }
+          },
+          
+          // ✅ makeGraphic COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_makeGraphic',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              WIDTH: {
+                shadow: { type: 'math_number', fields: { NUM: 256 } }
+              },
+              HEIGHT: {
+                shadow: { type: 'math_number', fields: { NUM: 256 } }
+              },
+              COLOR: {
+                shadow: { type: 'text', fields: { TEXT: 'FFFFFF' } }
+              }
+            }
+          },
+          
+          // ✅ addLuaSprite COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_addLuaSprite',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              }
+            }
+          },
 
           { kind: 'sep', gap: '16' },
-          { kind: 'label', text: 'Propriedades Básicas', 'web-class': 'toolbox-subsection' }, // NOVA SEÇÃO
-          { kind: 'block', type: 'fnf_prop_setX' },
-          { kind: 'block', type: 'fnf_prop_setY' },
-          { kind: 'block', type: 'fnf_prop_setAlpha' },
-          { kind: 'block', type: 'fnf_prop_setColor' },
-          { kind: 'block', type: 'fnf_prop_show' },
-          { kind: 'block', type: 'fnf_prop_hide' },
+          { kind: 'label', text: 'Propriedades Básicas', 'web-class': 'toolbox-subsection' },
+          
+          // ✅ prop_setX COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_prop_setX',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              }
+            }
+          },
+          
+          // ✅ prop_setY COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_prop_setY',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              }
+            }
+          },
+          
+          // ✅ prop_setAlpha COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_prop_setAlpha',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ prop_setColor COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_prop_setColor',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              VAL: {
+                shadow: { type: 'text', fields: { TEXT: 'FFFFFF' } }
+              }
+            }
+          },
+          
+          // ✅ prop_show COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_prop_show',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              }
+            }
+          },
+          
+          // ✅ prop_hide COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_prop_hide',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              }
+            }
+          },
 
           { kind: 'sep', gap: '16' },
           { kind: 'label', text: 'Animações' },
-          { kind: 'block', type: 'fnf_addAnimationByPrefix' },
-          { kind: 'block', type: 'fnf_playAnim' },
-          { kind: 'block', type: 'fnf_addOffset' },
-          { kind: 'block', type: 'fnf_loadFrames' },
+          
+          // ✅ addAnimationByPrefix COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_addAnimationByPrefix',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              NAME: {
+                shadow: { type: 'text', fields: { TEXT: 'idle' } }
+              },
+              PREFIX: {
+                shadow: { type: 'text', fields: { TEXT: 'BF idle' } }
+              },
+              FRAMERATE: {
+                shadow: { type: 'math_number', fields: { NUM: 24 } }
+              }
+            }
+          },
+          
+          // ✅ playAnim COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_playAnim',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              NAME: {
+                shadow: { type: 'text', fields: { TEXT: 'idle' } }
+              }
+            }
+          },
+          
+          // ✅ addOffset COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_addOffset',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              ANIM: {
+                shadow: { type: 'text', fields: { TEXT: 'idle' } }
+              },
+              X: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              },
+              Y: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              }
+            }
+          },
+          
+          // ✅ loadFrames COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_loadFrames',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              IMAGE: {
+                shadow: { type: 'text', fields: { TEXT: 'characters/bf' } }
+              }
+            }
+          },
 
           { kind: 'sep', gap: '16' },
           { kind: 'label', text: 'Transformações' },
-          { kind: 'block', type: 'fnf_scaleObject' },
-          { kind: 'block', type: 'fnf_screenCenter' },
-          { kind: 'block', type: 'fnf_setScrollFactor' },
-          { kind: 'block', type: 'fnf_setObjectCamera' }
+          
+          // ✅ scaleObject COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_scaleObject',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              X: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              },
+              Y: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ screenCenter COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_screenCenter',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              }
+            }
+          },
+          
+          // ✅ setScrollFactor COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_setScrollFactor',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              X: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              },
+              Y: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ setObjectCamera COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_setObjectCamera',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              }
+            }
+          }
         ]
       },
 
@@ -743,8 +998,29 @@ function getToolboxXml() {
         colour: '190',
         contents: [
           { kind: 'block', type: 'fnf_characterDance' },
-          { kind: 'block', type: 'fnf_setCharacterX' },
-          { kind: 'block', type: 'fnf_setCharacterY' },
+          
+          // ✅ setCharacterX COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_setCharacterX',
+            inputs: {
+              X: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              }
+            }
+          },
+          
+          // ✅ setCharacterY COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_setCharacterY',
+            inputs: {
+              Y: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              }
+            }
+          },
+          
           { kind: 'block', type: 'fnf_getCharacterX' },
           { kind: 'block', type: 'fnf_getCharacterY' },
           { kind: 'sep', gap: '16' },
@@ -760,26 +1036,154 @@ function getToolboxXml() {
         colour: '0',
         contents: [
           { kind: 'label', text: 'Saúde' },
-          { kind: 'block', type: 'fnf_setHealth' },
-          { kind: 'block', type: 'fnf_addHealth' },
+          
+          // ✅ setHealth COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_setHealth',
+            inputs: {
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ addHealth COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_addHealth',
+            inputs: {
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 0.1 } }
+              }
+            }
+          },
+          
           { kind: 'block', type: 'fnf_getHealth' },
 
           { kind: 'sep', gap: '16' },
           { kind: 'label', text: 'Pontuação' },
-          { kind: 'block', type: 'fnf_addScore' },
-          { kind: 'block', type: 'fnf_setScore' },
-          { kind: 'block', type: 'fnf_addMisses' },
-          { kind: 'block', type: 'fnf_setMisses' },
-          { kind: 'block', type: 'fnf_addHits' },
-          { kind: 'block', type: 'fnf_setHits' },
-          { kind: 'block', type: 'fnf_setRatingPercent' },
-          { kind: 'block', type: 'fnf_setRatingName' },
-          { kind: 'block', type: 'fnf_setRatingFC' },
+          
+          // ✅ addScore COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_addScore',
+            inputs: {
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 10 } }
+              }
+            }
+          },
+          
+          // ✅ setScore COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_setScore',
+            inputs: {
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              }
+            }
+          },
+          
+          // ✅ addMisses COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_addMisses',
+            inputs: {
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ setMisses COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_setMisses',
+            inputs: {
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              }
+            }
+          },
+          
+          // ✅ addHits COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_addHits',
+            inputs: {
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ setHits COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_setHits',
+            inputs: {
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              }
+            }
+          },
+          
+          // ✅ setRatingPercent COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_setRatingPercent',
+            inputs: {
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 100 } }
+              }
+            }
+          },
+          
+          // ✅ setRatingName COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_setRatingName',
+            inputs: {
+              VAL: {
+                shadow: { type: 'text', fields: { TEXT: 'SICK!' } }
+              }
+            }
+          },
+          
+          // ✅ setRatingFC COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_setRatingFC',
+            inputs: {
+              VAL: {
+                shadow: { type: 'text', fields: { TEXT: 'MFC' } }
+              }
+            }
+          },
+          
           { kind: 'block', type: 'fnf_updateScoreText' },
 
           { kind: 'sep', gap: '16' },
           { kind: 'label', text: 'Eventos do Chart' },
-          { kind: 'block', type: 'fnf_triggerEvent' }
+          
+          // ✅ triggerEvent COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_triggerEvent',
+            inputs: {
+              NAME: {
+                shadow: { type: 'text', fields: { TEXT: 'Camera Flash' } }
+              },
+              VALUE1: {
+                shadow: { type: 'text', fields: { TEXT: '' } }
+              },
+              VALUE2: {
+                shadow: { type: 'text', fields: { TEXT: '' } }
+              }
+            }
+          }
         ]
       },
 
@@ -790,8 +1194,34 @@ function getToolboxXml() {
         colour: '330',
         contents: [
           { kind: 'label', text: 'Sons' },
-          { kind: 'block', type: 'fnf_playSound' },
-          { kind: 'block', type: 'fnf_stopSound' }
+          
+          // ✅ playSound COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_playSound',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySound' } }
+              },
+              VOLUME: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              },
+              PITCH: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ stopSound COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_stopSound',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'mySound' } }
+              }
+            }
+          }
         ]
       },
 
@@ -802,10 +1232,65 @@ function getToolboxXml() {
         colour: '260',
         contents: [
           { kind: 'label', text: 'Efeitos de Câmera' },
-          { kind: 'block', type: 'fnf_cameraShake' },
-          { kind: 'block', type: 'fnf_cameraFlash' },
-          { kind: 'block', type: 'fnf_cameraFade' },
-          { kind: 'block', type: 'fnf_doTweenZoom' }
+          
+          // ✅ cameraShake COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_cameraShake',
+            inputs: {
+              INTENSITY: {
+                shadow: { type: 'math_number', fields: { NUM: 0.05 } }
+              },
+              DURATION: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ cameraFlash COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_cameraFlash',
+            inputs: {
+              COLOR: {
+                shadow: { type: 'text', fields: { TEXT: 'FFFFFF' } }
+              },
+              DURATION: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ cameraFade COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_cameraFade',
+            inputs: {
+              COLOR: {
+                shadow: { type: 'text', fields: { TEXT: '000000' } }
+              },
+              DURATION: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ doTweenZoom COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_doTweenZoom',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'zoomTween' } }
+              },
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 1.2 } }
+              },
+              DUR: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          }
         ]
       },
 
@@ -816,28 +1301,251 @@ function getToolboxXml() {
         colour: '120',
         contents: [
           { kind: 'label', text: 'Tweens de Objetos' },
-          { kind: 'block', type: 'fnf_doTweenX_fn' },
-          { kind: 'block', type: 'fnf_doTweenY_fn' },
-          { kind: 'block', type: 'fnf_doTweenAngle_fn' },
-          { kind: 'block', type: 'fnf_doTweenAlpha_fn' },
-          { kind: 'block', type: 'fnf_doTweenColor_fn' },
-          { kind: 'block', type: 'fnf_doTweenZoom' },
+          
+          // ✅ doTweenX_fn COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_doTweenX_fn',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'tweenX' } }
+              },
+              OBJ: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 100 } }
+              },
+              DUR: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ doTweenY_fn COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_doTweenY_fn',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'tweenY' } }
+              },
+              OBJ: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 100 } }
+              },
+              DUR: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ doTweenAngle_fn COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_doTweenAngle_fn',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'tweenAngle' } }
+              },
+              OBJ: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 90 } }
+              },
+              DUR: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ doTweenAlpha_fn COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_doTweenAlpha_fn',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'tweenAlpha' } }
+              },
+              OBJ: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 0.5 } }
+              },
+              DUR: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ doTweenColor_fn COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_doTweenColor_fn',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'tweenColor' } }
+              },
+              OBJ: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              VAL: {
+                shadow: { type: 'text', fields: { TEXT: 'FF0000' } }
+              },
+              DUR: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          { kind: 'block', type: 'fnf_doTweenZoom' }, // Já tem shadows acima na categoria Câmera
       
           { kind: 'sep', gap: '16' },
           { kind: 'label', text: 'Tweens Avançados' },
-          { kind: 'block', type: 'fnf_startTween' },
+          
+          // ✅ startTween COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_startTween',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myTween' } }
+              },
+              OBJ: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              VALUES: {
+                shadow: { type: 'text', fields: { TEXT: '{x = 100, y = 200}' } }
+              },
+              DUR: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              },
+              OPTIONS: {
+                shadow: { type: 'text', fields: { TEXT: 'nil' } }
+              }
+            }
+          },
       
           { kind: 'sep', gap: '16' },
           { kind: 'label', text: 'Tweens de Notas' },
-          { kind: 'block', type: 'fnf_noteTweenX' },
-          { kind: 'block', type: 'fnf_noteTweenY' },
-          { kind: 'block', type: 'fnf_noteTweenAngle' },
-          { kind: 'block', type: 'fnf_noteTweenAlpha' },
-          { kind: 'block', type: 'fnf_noteTweenDirection' },
+          
+          // ✅ noteTweenX COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_noteTweenX',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'noteTweenX' } }
+              },
+              NOTE: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              },
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 100 } }
+              },
+              DUR: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ noteTweenY COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_noteTweenY',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'noteTweenY' } }
+              },
+              NOTE: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              },
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 100 } }
+              },
+              DUR: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ noteTweenAngle COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_noteTweenAngle',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'noteTweenAngle' } }
+              },
+              NOTE: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              },
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 90 } }
+              },
+              DUR: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ noteTweenAlpha COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_noteTweenAlpha',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'noteTweenAlpha' } }
+              },
+              NOTE: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              },
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 0.5 } }
+              },
+              DUR: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ noteTweenDirection COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_noteTweenDirection',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'noteTweenDir' } }
+              },
+              NOTE: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              },
+              VAL: {
+                shadow: { type: 'math_number', fields: { NUM: 2 } }
+              },
+              DUR: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
       
           { kind: 'sep', gap: '16' },
           { kind: 'label', text: 'Controle' },
-          { kind: 'block', type: 'fnf_cancelTween' }
+          
+          // ✅ cancelTween COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_cancelTween',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myTween' } }
+              }
+            }
+          }
         ]
       },
 
@@ -936,48 +1644,279 @@ function getToolboxXml() {
         colour: '260',
         contents: [
           { kind: 'label', text: 'Criar & Remover' },
-          { kind: 'block', type: 'fnf_makeLuaText' },
-          { kind: 'block', type: 'fnf_addLuaText' },
-          { kind: 'block', type: 'fnf_removeLuaText' },
+          
+          // ✅ makeLuaText COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_makeLuaText',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              },
+              TEXT: {
+                shadow: { type: 'text', fields: { TEXT: 'Hello World' } }
+              },
+              WIDTH: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              },
+              X: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              },
+              Y: {
+                shadow: { type: 'math_number', fields: { NUM: 0 } }
+              }
+            }
+          },
+          
+          // ✅ addLuaText COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_addLuaText',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              }
+            }
+          },
+          
+          // ✅ removeLuaText COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_removeLuaText',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              }
+            }
+          },
 
           { kind: 'sep', gap: '16' },
           { kind: 'label', text: 'Modificar Texto' },
-          { kind: 'block', type: 'fnf_setTextString' },
-          { kind: 'block', type: 'fnf_setTextSize' },
-          { kind: 'block', type: 'fnf_setTextWidth' },
-          { kind: 'block', type: 'fnf_setTextHeight' },
-          { kind: 'block', type: 'fnf_setTextAutoSize' },
-          { kind: 'block', type: 'fnf_setTextBorder' },
-          { kind: 'block', type: 'fnf_setTextColor' },
-          { kind: 'block', type: 'fnf_setTextFont' },
-          { kind: 'block', type: 'fnf_setTextItalic' },
-          { kind: 'block', type: 'fnf_setTextAlignment' },
+          
+          // ✅ setTextString COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_setTextString',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              },
+              TEXT: {
+                shadow: { type: 'text', fields: { TEXT: 'New Text' } }
+              }
+            }
+          },
+          
+          // ✅ setTextSize COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_setTextSize',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              },
+              SIZE: {
+                shadow: { type: 'math_number', fields: { NUM: 20 } }
+              }
+            }
+          },
+          
+          // ✅ setTextWidth COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_setTextWidth',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              },
+              WIDTH: {
+                shadow: { type: 'math_number', fields: { NUM: 200 } }
+              }
+            }
+          },
+          
+          // ✅ setTextHeight COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_setTextHeight',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              },
+              HEIGHT: {
+                shadow: { type: 'math_number', fields: { NUM: 100 } }
+              }
+            }
+          },
+          
+          // ✅ setTextAutoSize COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_setTextAutoSize',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              }
+            }
+          },
+          
+          // ✅ setTextBorder COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_setTextBorder',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              },
+              SIZE: {
+                shadow: { type: 'math_number', fields: { NUM: 2 } }
+              },
+              COLOR: {
+                shadow: { type: 'text', fields: { TEXT: '000000' } }
+              }
+            }
+          },
+          
+          // ✅ setTextColor COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_setTextColor',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              },
+              COLOR: {
+                shadow: { type: 'text', fields: { TEXT: 'FFFFFF' } }
+              }
+            }
+          },
+          
+          // ✅ setTextFont COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_setTextFont',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              },
+              FONT: {
+                shadow: { type: 'text', fields: { TEXT: 'vcr.ttf' } }
+              }
+            }
+          },
+          
+          // ✅ setTextItalic COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_setTextItalic',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              }
+            }
+          },
+          
+          // ✅ setTextAlignment COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_setTextAlignment',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              }
+            }
+          },
 
           { kind: 'sep', gap: '16' },
           { kind: 'label', text: 'Ler Propriedades' },
-          { kind: 'block', type: 'fnf_getTextString' },
-          { kind: 'block', type: 'fnf_getTextSize' },
-          { kind: 'block', type: 'fnf_getTextFont' },
-          { kind: 'block', type: 'fnf_getTextWidth' },
-          { kind: 'block', type: 'fnf_luaTextExists' }
+          
+          // ✅ getTextString COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_getTextString',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              }
+            }
+          },
+          
+          // ✅ getTextSize COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_getTextSize',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              }
+            }
+          },
+          
+          // ✅ getTextFont COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_getTextFont',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              }
+            }
+          },
+          
+          // ✅ getTextWidth COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_getTextWidth',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              }
+            }
+          },
+          
+          // ✅ luaTextExists COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_luaTextExists',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myText' } }
+              }
+            }
+          }
         ]
       },
 
-      //
       // ========== CONTROLE (Fluxo) ==========
       {
         kind: 'category',
-        name: 'Controle', // Sugestão: Adicione getString('CAT_CONTROL') no i18n
-        colour: '120',    // Verde/Amarelado estilo Scratch
+        name: 'Controle',
+        colour: '120',
         contents: [
           { kind: 'label', text: 'Condições' },
           { kind: 'block', type: 'controls_if' },
           
           { kind: 'sep', gap: '16' },
           { kind: 'label', text: 'Loops' },
-          { kind: 'block', type: 'controls_repeat_ext', inputs: { TIMES: { shadow: { type: 'math_number', fields: { NUM: 10 } } } } },
+          { 
+            kind: 'block', 
+            type: 'controls_repeat_ext', 
+            inputs: { 
+              TIMES: { 
+                shadow: { type: 'math_number', fields: { NUM: 10 } } 
+              } 
+            } 
+          },
           { kind: 'block', type: 'controls_whileUntil' },
-          { kind: 'block', type: 'controls_for', inputs: { FROM: { shadow: { type: 'math_number', fields: { NUM: 1 } } }, TO: { shadow: { type: 'math_number', fields: { NUM: 10 } } }, BY: { shadow: { type: 'math_number', fields: { NUM: 1 } } } } },
+          { 
+            kind: 'block', 
+            type: 'controls_for', 
+            inputs: { 
+              FROM: { shadow: { type: 'math_number', fields: { NUM: 1 } } }, 
+              TO: { shadow: { type: 'math_number', fields: { NUM: 10 } } }, 
+              BY: { shadow: { type: 'math_number', fields: { NUM: 1 } } } 
+            } 
+          },
           { kind: 'block', type: 'controls_flow_statements' }
         ]
       },
@@ -985,12 +1924,12 @@ function getToolboxXml() {
       // ========== LÓGICA (Booleanos) ==========
       {
         kind: 'category',
-        name: 'Lógica', // Sugestão: getString('CAT_LOGIC')
-        colour: '210',  // Azul lógico
+        name: 'Lógica',
+        colour: '210',
         contents: [
           { kind: 'label', text: 'Comparações' },
           { kind: 'block', type: 'logic_compare' },
-          { kind: 'block', type: 'fnf_lua_neq' }, // Seu bloco customizado ~=
+          { kind: 'block', type: 'fnf_lua_neq' },
 
           { kind: 'sep', gap: '16' },
           { kind: 'label', text: 'Operações' },
@@ -1006,30 +1945,30 @@ function getToolboxXml() {
       // ========== MATEMÁTICA ==========
       {
         kind: 'category',
-        name: 'Matemática', // Sugestão: getString('CAT_MATH')
-        colour: '230',      // Azul clássico de math
+        name: 'Matemática',
+        colour: '230',
         contents: [
           { kind: 'block', type: 'math_number' },
           
           { kind: 'sep', gap: '16' },
           { kind: 'label', text: 'Operações Básicas' },
-          { kind: 'block', type: 'math_arithmetic' }, // +, -, *, /
-          { kind: 'block', type: 'math_modulo' },     // Resto da divisão
+          { kind: 'block', type: 'math_arithmetic' },
+          { kind: 'block', type: 'math_modulo' },
 
           { kind: 'sep', gap: '16' },
           { kind: 'label', text: 'Avançado' },
-          { kind: 'block', type: 'math_single' },     // Raiz, Abs, etc
-          { kind: 'block', type: 'math_round' },      // Arredondar
-          { kind: 'block', type: 'math_constrain' },  // Limitar valor
-          { kind: 'block', type: 'math_random_int' }  // Aleatório
+          { kind: 'block', type: 'math_single' },
+          { kind: 'block', type: 'math_round' },
+          { kind: 'block', type: 'math_constrain' },
+          { kind: 'block', type: 'math_random_int' }
         ]
       },
 
       // ========== TEXTO ==========
       {
         kind: 'category',
-        name: 'Texto', // Sugestão: getString('CAT_TEXT')
-        colour: '160', // Verde Água/Teal
+        name: 'Texto',
+        colour: '160',
         contents: [
           { kind: 'block', type: 'text' },
           { kind: 'block', type: 'fnf_text_join' }
@@ -1039,12 +1978,38 @@ function getToolboxXml() {
       // ========== TEMPO & UTILS ==========
       {
         kind: 'category',
-        name: 'Tempo & Utils', // Sugestão: getString('CAT_TIME_UTILS')
-        colour: '290',         // Roxo (Combina com eventos)
+        name: 'Tempo & Utils',
+        colour: '290',
         contents: [
           { kind: 'label', text: 'Timers' },
-          { kind: 'block', type: 'fnf_runTimer' },
-          { kind: 'block', type: 'fnf_cancelTimer' },
+          
+          // ✅ runTimer COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'fnf_runTimer',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myTimer' } }
+              },
+              TIME: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              },
+              LOOPS: {
+                shadow: { type: 'math_number', fields: { NUM: 1 } }
+              }
+            }
+          },
+          
+          // ✅ cancelTimer COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_cancelTimer',
+            inputs: {
+              TAG: {
+                shadow: { type: 'text', fields: { TEXT: 'myTimer' } }
+              }
+            }
+          },
 
           { kind: 'sep', gap: '16' },
           { kind: 'label', text: 'Ritmo Atual' },
@@ -1053,7 +2018,18 @@ function getToolboxXml() {
 
           { kind: 'sep', gap: '16' },
           { kind: 'label', text: 'Sistema' },
-          { kind: 'block', type: 'fnf_debugPrint' },
+          
+          // ✅ debugPrint COM SHADOW
+          { 
+            kind: 'block', 
+            type: 'fnf_debugPrint',
+            inputs: {
+              MSG: {
+                shadow: { type: 'text', fields: { TEXT: 'Debug message' } }
+              }
+            }
+          },
+          
           { kind: 'block', type: 'fnf_return' }
         ]
       },
@@ -1087,11 +2063,12 @@ function getToolboxXml() {
           { kind: 'block', type: 'fnf_args_join' } 
         ]
       },
+
       // ========== MOBILE ==========
       {
         kind: 'category',
         name: 'Mobile',
-        colour: '330', // Roxo
+        colour: '330',
         contents: [
           { kind: 'label', text: 'Botões Extras' },
           { kind: 'block', type: 'mobile_extraButtonPressed' },
@@ -1102,6 +2079,58 @@ function getToolboxXml() {
           { kind: 'label', text: 'Toque' },
           { kind: 'block', type: 'mobile_touchPressed' },
           { kind: 'block', type: 'mobile_touchJustPressed' },
+          { kind: 'block', type: 'mobile_touchJustReleased' },
+          
+          { kind: 'sep', gap: '8' },
+          { kind: 'label', text: 'Toque em Objeto' },
+          { 
+            kind: 'block', 
+            type: 'mobile_touchPressedObject',
+            inputs: {
+              OBJECT: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              CAMERA: {
+                shadow: { type: 'text', fields: { TEXT: '' } }
+              }
+            }
+          },
+          { 
+            kind: 'block', 
+            type: 'mobile_touchJustPressedObject',
+            inputs: {
+              OBJECT: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              CAMERA: {
+                shadow: { type: 'text', fields: { TEXT: '' } }
+              }
+            }
+          },
+          { 
+            kind: 'block', 
+            type: 'mobile_touchJustReleasedObject',
+            inputs: {
+              OBJECT: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              CAMERA: {
+                shadow: { type: 'text', fields: { TEXT: '' } }
+              }
+            }
+          },
+          { 
+            kind: 'block', 
+            type: 'mobile_touchReleasedObject',
+            inputs: {
+              OBJECT: {
+                shadow: { type: 'text', fields: { TEXT: 'mySprite' } }
+              },
+              CAMERA: {
+                shadow: { type: 'text', fields: { TEXT: '' } }
+              }
+            }
+          },
           
           { kind: 'sep', gap: '16' },
           { kind: 'label', text: 'Android' },
@@ -1109,7 +2138,18 @@ function getToolboxXml() {
           { kind: 'block', type: 'mobile_isAndroid' },
           { kind: 'block', type: 'mobile_isTablet' },
           { kind: 'block', type: 'mobile_isCharging' },
-          { kind: 'block', type: 'mobile_vibrate' },
+          
+          // ✅ vibrate COM SHADOWS
+          { 
+            kind: 'block', 
+            type: 'mobile_vibrate',
+            inputs: {
+              DURATION: {
+                shadow: { type: 'math_number', fields: { NUM: 100 } }
+              }
+            }
+          },
+          
           { kind: 'block', type: 'mobile_setOrientation' },
           
           { kind: 'sep', gap: '16' },
@@ -1120,6 +2160,7 @@ function getToolboxXml() {
       }
     ]
   };
+  
   return rawToolbox;
 }
 

@@ -26,6 +26,59 @@ export function registerMobileGenerators(Blockly) {
     return ['touchJustPressed()', Blockly.Lua.ORDER_ATOMIC];
   };
 
+  // Novos blocos de toque
+  Blockly.Lua.forBlock['mobile_touchPressedObject'] = function(block) {
+    const object = Blockly.Lua.valueToCode(block, 'OBJECT', Blockly.Lua.ORDER_NONE) || '""';
+    const camera = Blockly.Lua.valueToCode(block, 'CAMERA', Blockly.Lua.ORDER_NONE);
+    let code;
+    if (camera) {
+      code = `touchPressedObject(${object}, ${camera})`;
+    } else {
+      code = `touchPressedObject(${object})`;
+    }
+    return [code, Blockly.Lua.ORDER_ATOMIC];
+  };
+
+  Blockly.Lua.forBlock['mobile_touchJustPressedObject'] = function(block) {
+    const object = Blockly.Lua.valueToCode(block, 'OBJECT', Blockly.Lua.ORDER_NONE) || '""';
+    const camera = Blockly.Lua.valueToCode(block, 'CAMERA', Blockly.Lua.ORDER_NONE);
+    let code;
+    if (camera) {
+      code = `touchJustPressedObject(${object}, ${camera})`;
+    } else {
+      code = `touchJustPressedObject(${object})`;
+    }
+    return [code, Blockly.Lua.ORDER_ATOMIC];
+  };
+
+  Blockly.Lua.forBlock['mobile_touchJustReleasedObject'] = function(block) {
+    const object = Blockly.Lua.valueToCode(block, 'OBJECT', Blockly.Lua.ORDER_NONE) || '""';
+    const camera = Blockly.Lua.valueToCode(block, 'CAMERA', Blockly.Lua.ORDER_NONE);
+    let code;
+    if (camera) {
+      code = `touchJustReleasedObject(${object}, ${camera})`;
+    } else {
+      code = `touchJustReleasedObject(${object})`;
+    }
+    return [code, Blockly.Lua.ORDER_ATOMIC];
+  };
+
+  Blockly.Lua.forBlock['mobile_touchReleasedObject'] = function(block) {
+    const object = Blockly.Lua.valueToCode(block, 'OBJECT', Blockly.Lua.ORDER_NONE) || '""';
+    const camera = Blockly.Lua.valueToCode(block, 'CAMERA', Blockly.Lua.ORDER_NONE);
+    let code;
+    if (camera) {
+      code = `touchReleasedObject(${object}, ${camera})`;
+    } else {
+      code = `touchReleasedObject(${object})`;
+    }
+    return [code, Blockly.Lua.ORDER_ATOMIC];
+  };
+
+  Blockly.Lua.forBlock['mobile_touchJustReleased'] = function() {
+    return ['touchJustReleased()', Blockly.Lua.ORDER_ATOMIC];
+  };
+
   // Android
   Blockly.Lua.forBlock['mobile_backPressed'] = function() {
     return ['backPressed()', Blockly.Lua.ORDER_ATOMIC];
@@ -54,8 +107,8 @@ export function registerMobileGenerators(Blockly) {
   };
   
   Blockly.Lua.forBlock['mobileC'] = function() {
-  return ['mobileC', Blockly.Lua.ORDER_ATOMIC];
-};
+    return ['mobileC', Blockly.Lua.ORDER_ATOMIC];
+  };
 
   Blockly.Lua.forBlock['mobileControlsMode'] = function() {
     return ['mobileControlsMode', Blockly.Lua.ORDER_ATOMIC];

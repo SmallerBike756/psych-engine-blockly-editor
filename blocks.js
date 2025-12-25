@@ -389,99 +389,92 @@ Blockly.Blocks['fnf_arg_strumTime'] = {
   };
 
   // Sprites
-  Blockly.Blocks["fnf_makeLuaSprite"] = {
+  Blockly.Blocks['fnf_makeLuaSprite'] = {
     init: function () {
-  
       this.appendDummyInput()
         .appendField("Criar Sprite");
-  
+      
       this.appendValueInput("TAG")
         .setCheck("String")
-        .appendField("tag:");
-  
+        .appendField("tag (obrigatório):");
+      
       this.appendValueInput("IMAGE")
         .setCheck("String")
-        .appendField("imagem(Opcional):");
-  
+        .appendField("imagem (sem extensão):");
+      
       this.appendValueInput("X")
         .setCheck("Number")
-        .appendField("X(Opcional):");
-  
+        .appendField("X:");
+      
       this.appendValueInput("Y")
         .setCheck("Number")
-        .appendField("Y(Opcional):");
-  
+        .appendField("Y:");
+      
       this.setPreviousStatement(true, null);
       this.setNextStatement(true, null);
-  
       this.setColour(160);
-  
-      this.setTooltip("Cria sprite estático na memória (ainda invisível). Posição em pixels.");
+      this.setTooltip("Cria um sprite com imagem específica. Imagem: caminho sem extensão (.png).");
       this.setHelpUrl("https://shadowmario.github.io/psychengine.lua/pages/spritesheet.html#makeLuaSprite");
     }
   };
 
   Blockly.Blocks['fnf_makeGraphic'] = {
-      init: function () {
-        this.appendDummyInput()
-          .appendField("Criar Gráfico Sólido");
-    
-        this.appendValueInput("TAG")
-          .setCheck("String")
-          .appendField("tag:");
-    
-        this.appendValueInput("WIDTH")
-          .setCheck("Number")
-          .appendField("Largura:");
-    
-        this.appendValueInput("HEIGHT")
-          .setCheck("Number")
-          .appendField("Altura:");
-    
-        this.appendValueInput("COLOR")
-          .setCheck("String")
-          .appendField("Cor (hex):");
-    
-        this.setPreviousStatement(true, null);
-        this.setNextStatement(true, null);
-    
-        this.setColour(160);
-    
-        this.setTooltip("Transforma um sprite em um retângulo de cor sólida. Útil para fundos simples ou barras de UI.");
-        this.setHelpUrl("https://shadowmario.github.io/psychengine.lua/pages/reflection.html#makeGraphic");
-      }
-    };
+    init: function () {
+      this.appendDummyInput()
+        .appendField("Criar Gráfico Sólido");
+  
+      this.appendValueInput("TAG")
+        .setCheck("String")
+        .appendField("tag (obrigatório):");
+  
+      this.appendValueInput("WIDTH")
+        .setCheck("Number")
+        .appendField("Largura:");
+  
+      this.appendValueInput("HEIGHT")
+        .setCheck("Number")
+        .appendField("Altura:");
+  
+      this.appendValueInput("COLOR")
+        .setCheck("String")
+        .appendField("Cor (HEX ou nome):");
+  
+      this.setPreviousStatement(true, null);
+      this.setNextStatement(true, null);
+      this.setColour(160);
+      this.setTooltip("Transforma um sprite existente em um quadrado colorido.");
+    }
+  };
 
   Blockly.Blocks['fnf_makeAnimatedLuaSprite'] = {
     init: function () {
-  
       this.appendDummyInput()
         .appendField("Criar Sprite Animado");
   
       this.appendValueInput("TAG")
         .setCheck("String")
-        .appendField("tag");
+        .appendField("tag (obrigatório):");
   
       this.appendValueInput("IMAGE")
         .setCheck("String")
-        .appendField("image (opcional)");
+        .appendField("imagem (sem extensão):");
   
       this.appendValueInput("X")
         .setCheck("Number")
-        .appendField("x (opcional)");
+        .appendField("X:");
   
       this.appendValueInput("Y")
         .setCheck("Number")
-        .appendField("y (opcional)");
+        .appendField("Y:");
   
       this.appendDummyInput()
-        .appendField("tipo (XML/JSON/TXT)")
+        .appendField("tipo de sprite:")
         .appendField(
           new Blockly.FieldDropdown([
-            ["auto", "auto"],
-            ["sparrow (.XML)", "sparrow"],
-            ["packer (.TXT)",   "packer"],
-            ["aseprite (.JSON)", "aseprite"]
+            ["Auto", "auto"],
+            ["Sparrow (.XML)", "sparrow"],
+            ["Packer (.TXT)", "packer"],
+            ["Aseprite (.JSON)", "aseprite"]
           ]),
           "SPR_TYPE"
         );
@@ -489,8 +482,7 @@ Blockly.Blocks['fnf_arg_strumTime'] = {
       this.setPreviousStatement(true);
       this.setNextStatement(true);
       this.setColour(160);
-      this.setInputsInline(false);
-      this.setHelpUrl("https://shadowmario.github.io/psychengine.lua/pages/spritesheet.html#makeAnimatedLuaSprite");
+      this.setTooltip("Cria sprite animado com .XML/.JSON/.TXT. Imagem: caminho sem extensão.");
     }
   };
 
@@ -1390,15 +1382,30 @@ Blockly.Blocks['fnf_noteTweenDirection'] = {
   // NOVOS BLOCOS: Texto (HUD)
   Blockly.Blocks['fnf_makeLuaText'] = {
     init: function () {
-      this.appendValueInput('TAG').setCheck('String').appendField('makeLuaText Tag');
-      this.appendValueInput('TEXT').setCheck('String').appendField('Texto');
-      this.appendValueInput('WIDTH').setCheck('Number').appendField('Largura');
-      this.appendValueInput('X').setCheck('Number').appendField('X');
-      this.appendValueInput('Y').setCheck('Number').appendField('Y');
+      this.appendValueInput('TAG')
+        .setCheck('String')
+        .appendField('Criar Texto Lua');
+      
+      this.appendValueInput('TEXT')
+        .setCheck('String')
+        .appendField('Texto:');
+      
+      this.appendValueInput('WIDTH')
+        .setCheck('Number')
+        .appendField('Largura (0=auto):');
+      
+      this.appendValueInput('X')
+        .setCheck('Number')
+        .appendField('X:');
+      
+      this.appendValueInput('Y')
+        .setCheck('Number')
+        .appendField('Y:');
+      
       this.setPreviousStatement(true);
       this.setNextStatement(true);
       this.setColour(260);
-      this.setTooltip('Cria um texto na tela (ainda invisível).');
+      this.setTooltip('Cria um texto Lua. Largura=0 ajusta automaticamente.');
     }
   };
 

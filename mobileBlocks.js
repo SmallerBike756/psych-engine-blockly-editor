@@ -54,6 +54,72 @@ export function registerMobileBlocks(Blockly) {
     }
   };
 
+  // ========== NOVOS BLOCOS DE TOQUE ==========
+  Blockly.Blocks['mobile_touchPressedObject'] = {
+    init: function() {
+      this.appendValueInput("OBJECT")
+          .setCheck("String")
+          .appendField("objeto está sendo tocado? tag:");
+      this.appendValueInput("CAMERA")
+          .setCheck("String")
+          .appendField("câmera (opcional):");
+      this.setOutput(true, "Boolean");
+      this.setColour(330);
+      this.setTooltip("Checa se o objeto está sendo tocado. A câmera é opcional.");
+    }
+  };
+
+  Blockly.Blocks['mobile_touchJustPressedObject'] = {
+    init: function() {
+      this.appendValueInput("OBJECT")
+          .setCheck("String")
+          .appendField("objeto foi tocado? tag:");
+      this.appendValueInput("CAMERA")
+          .setCheck("String")
+          .appendField("câmera (opcional):");
+      this.setOutput(true, "Boolean");
+      this.setColour(330);
+      this.setTooltip("Checa se o objeto foi tocado uma vez. A câmera é opcional.");
+    }
+  };
+
+  Blockly.Blocks['mobile_touchJustReleasedObject'] = {
+    init: function() {
+      this.appendValueInput("OBJECT")
+          .setCheck("String")
+          .appendField("objeto foi solto? tag:");
+      this.appendValueInput("CAMERA")
+          .setCheck("String")
+          .appendField("câmera (opcional):");
+      this.setOutput(true, "Boolean");
+      this.setColour(330);
+      this.setTooltip("Checa se o objeto foi solto após toque. A câmera é opcional.");
+    }
+  };
+
+  Blockly.Blocks['mobile_touchReleasedObject'] = {
+    init: function() {
+      this.appendValueInput("OBJECT")
+          .setCheck("String")
+          .appendField("objeto está liberado? tag:");
+      this.appendValueInput("CAMERA")
+          .setCheck("String")
+          .appendField("câmera (opcional):");
+      this.setOutput(true, "Boolean");
+      this.setColour(330);
+      this.setTooltip("Checa se o objeto está liberado (não está sendo tocado). A câmera é opcional.");
+    }
+  };
+
+  Blockly.Blocks['mobile_touchJustReleased'] = {
+    init: function() {
+      this.appendDummyInput().appendField("tela foi solta?");
+      this.setOutput(true, "Boolean");
+      this.setColour(330);
+      this.setTooltip("Checa se a tela foi solta após toque.");
+    }
+  };
+
   // ========== ANDROID FUNCTIONS ==========
   Blockly.Blocks['mobile_backPressed'] = {
     init: function() {
@@ -121,6 +187,7 @@ export function registerMobileBlocks(Blockly) {
       this.setTooltip("Define a orientação da tela");
     }
   };
+  
   // Variáveis do sistema
   Blockly.Blocks['mobileC'] = {
     init: function() {
