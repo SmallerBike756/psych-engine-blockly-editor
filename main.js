@@ -10,6 +10,7 @@ import { registerMobileGenerators } from './mobileGenerators.js';
 let workspaceDirty = false;
 let workspace = null;
 let visualizerInstance = null;
+let dockingEnabled = true; // 🔧 NOVO: Estado da ancoragem
 
 // Toast simples em vez de alert()
 function showToast(message) {
@@ -460,12 +461,41 @@ function updateBlocklyFromPreview(tag, newX, newY) {
   
   const allBlocks = workspace.getAllBlocks();
   let updated = false;
+  let foundBlockType = null;
   
-  // 1. Procurar blocos makeLuaSprite
+  // Procurar blocos makeLuaSprite e makeAnimatedLuaSprite
   allBlocks.forEach(block => {
-    if (block.type === 'fnf_makeLuaSprite') {
+    if (block.type === 'fnf_makeLuaSprite' || block.type === 'fnf_makeAnimatedLuaSprite') {
       const tagInput = block.getInputTargetBlock('TAG');
       if (tagInput && tagInput.type === 'text' && tagInput.getFieldValue('TEXT') === tag) {
+        foundBlockType = block.type;
+        const xInput = block.getInputTargetBlock('X');
+        const yInput = block.getInputTargetBlock('Y');
+        
+        if (xInput && xInput.type === 'math_number') {
+          xInput.setFieldValue(newX, 'NUM');
+          updated = true;
+        } else if (xInput && xInput.type === 'text') {
+          // Se for texto, converter para número
+          xInput.setFieldValue(newX.toString(), 'TEXT');
+          updated = true;
+        }
+        
+        if (yInput && yInput.type === 'math_number') {
+          yInput.setFieldValue(newY, 'NUM');
+          updated = true;
+        } else if (yInput && yInput.type === 'text') {
+          yInput.setFieldValue(newY.toString(), 'TEXT');
+          updated = true;
+        }
+      }
+    }
+    
+    // Procurar blocos makeLuaText
+    if (block.type === 'fnf_makeLuaText') {
+      const tagInput = block.getInputTargetBlock('TAG');
+      if (tagInput && tagInput.type === 'text' && tagInput.getFieldValue('TEXT') === tag) {
+        foundBlockType = 'text';
         const xInput = block.getInputTargetBlock('X');
         const yInput = block.getInputTargetBlock('Y');
         
@@ -480,32 +510,32 @@ function updateBlocklyFromPreview(tag, newX, newY) {
       }
     }
     
-    // 2. Procurar blocos makeLuaText
-    if (block.type === 'fnf_makeLuaText') {
+    // Procurar blocos makeGraphic
+    if (block.type === 'fnf_makeGraphic') {
       const tagInput = block.getInputTargetBlock('TAG');
       if (tagInput && tagInput.type === 'text' && tagInput.getFieldValue('TEXT') === tag) {
-        const xInput = block.getInputTargetBlock('X');
-        const yInput = block.getInputTargetBlock('Y');
+        foundBlockType = 'graphic';
+        // Para makeGraphic, precisamos verificar se há um makeLuaSprite correspondente
+        const hasMakeSprite = allBlocks.some(b => 
+          (b.type === 'fnf_makeLuaSprite' || b.type === 'fnf_makeAnimatedLuaSprite') && 
+          b.getInputTargetBlock('TAG')?.getFieldValue('TEXT') === tag
+        );
         
-        if (xInput && xInput.type === 'math_number') {
-          xInput.setFieldValue(newX, 'NUM');
-          updated = true;
-        }
-        if (yInput && yInput.type === 'math_number') {
-          yInput.setFieldValue(newY, 'NUM');
-          updated = true;
+        if (!hasMakeSprite) {
+          showToast(`⚠️ Objeto '${tag}' foi criado com makeGraphic. Use makeLuaSprite primeiro para definir posição.`);
+          return;
         }
       }
     }
   });
   
-  // Atualizar código sem reprocessar preview (evitar loop)
+  // Atualizar código sem reprocessar preview
   const code = safeGenerateCode();
   luaCodeOutput.textContent = code;
   if (window.Prism) window.Prism.highlightElement(luaCodeOutput);
   
   if (updated) {
-    showToast(`✅ '${tag}' → X=${newX}, Y=${newY}`);
+    showToast(`✅ '${tag}' → X=${newX}, Y=${newY} (${foundBlockType || 'desconhecido'})`);
   } else {
     showToast(`⚠️ Nenhum bloco de posição encontrado para '${tag}'`);
   }
@@ -522,9 +552,11 @@ function toggleVisualizer(show) {
     
     // Inicializar visualizador se não existir
     if (!visualizerInstance) {
-      visualizerInstance = new PsychVisualizer('viz-canvas', 'viz-container');
+      // 🔧 PASSAR A CONFIGURAÇÃO DE ANCORAGEM
+      visualizerInstance = new PsychVisualizer('viz-canvas', 'viz-container', dockingEnabled);
       
-      // ✅ CONECTAR CALLBACK PARA ATUALIZAR BLOCKLY
+      window.visualizerInstance = visualizerInstance;
+     
       visualizerInstance.onObjectMovedCallback = (tag, x, y) => {
         updateBlocklyFromPreview(tag, x, y);
       };
@@ -534,6 +566,7 @@ function toggleVisualizer(show) {
     const currentCode = safeGenerateCode();
     visualizerInstance.updateFromCode(currentCode);
     visualizerInstance.resize();
+    updateObjectsCount();
     
     // Atualizar estado do botão
     const btnVisualizer = document.getElementById('btn-visualizer');
@@ -549,6 +582,47 @@ function toggleVisualizer(show) {
     if (btnVisualizer) {
       btnVisualizer.classList.remove('ring-2', 'ring-white');
     }
+  }
+}
+
+function updateObjectsCount() {
+  const count = visualizerInstance?.objects.size || 0;
+  const countEl = document.getElementById('viz-objects-count');
+  if (countEl) {
+    countEl.textContent = count;
+  }
+}
+
+// 🔧 ATUALIZADO: Carregar configurações com fallback
+function loadSettings() {
+  const savedDocking = localStorage.getItem('psych_blockly_docking');
+  if (savedDocking !== null) {
+    dockingEnabled = savedDocking === 'true';
+  } else {
+    dockingEnabled = true; // Valor padrão
+  }
+  
+  // Aplicar ao checkbox
+  const dockingCheckbox = document.getElementById('setting-docking');
+  if (dockingCheckbox) {
+    dockingCheckbox.checked = dockingEnabled;
+  }
+}
+
+// 🔧 ATUALIZADO: Função para salvar configurações
+function saveSettings() {
+  const dockingCheckbox = document.getElementById('setting-docking');
+  if (dockingCheckbox) {
+    const newDockingEnabled = dockingCheckbox.checked;
+    localStorage.setItem('psych_blockly_docking', newDockingEnabled);
+    dockingEnabled = newDockingEnabled;
+    
+    // Aplicar ao visualizador se existir
+    if (visualizerInstance) {
+      visualizerInstance.setDockingEnabled(newDockingEnabled);
+    }
+    
+    showToast(newDockingEnabled ? '🔧 Docking ativado' : '🔧 Docking desativado');
   }
 }
 
@@ -1212,6 +1286,7 @@ function updateCode(workspaceInstance) {
   const visualizerPanelDiv = document.getElementById('visualizerPanel');
   if (visualizerInstance && !visualizerPanelDiv?.classList.contains('hidden')) {
     visualizerInstance.updateFromCode(code);
+    updateObjectsCount();
   }
 
   const { warnings, errors } = validateWorkspace(workspaceInstance);
@@ -1370,8 +1445,10 @@ if (btnSettings) {
   });
 }
 
+// 🔧 ATUALIZAR: Na função de fechar configurações, salvar as alterações
 if (settingsClose) {
   settingsClose.addEventListener('click', () => {
+    saveSettings(); // 🔧 SALVAR AO FECHAR
     const modalContent = settingsModal.querySelector('div');
     settingsModal.classList.remove('opacity-100');
     modalContent.classList.add('scale-95');
@@ -1721,6 +1798,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Carregar configurações
+  loadSettings();
+  
+  // Adicionar listener para o checkbox
+  const dockingCheckbox = document.getElementById('setting-docking');
+  if (dockingCheckbox) {
+    dockingCheckbox.addEventListener('change', saveSettings);
+  }
+
   // ✅ ADICIONAR ISTO: Ícone de terminal permanente no console
   const consoleOutput = document.getElementById('consoleOutput');
   if (consoleOutput) {
@@ -1779,6 +1865,16 @@ if (vizDebugBtn) {
       const count = visualizerInstance.objects.size;
       const visible = Array.from(visualizerInstance.objects.values()).filter(o => o.visible).length;
       showToast(`📊 Objetos: ${count} total | ${visible} visíveis`);
+    }
+  });
+}
+
+// Listener para o botão de Reset Painéis
+const resetPanelsBtn = document.getElementById('reset-panels-btn');
+if (resetPanelsBtn) {
+  resetPanelsBtn.addEventListener('click', () => {
+    if (visualizerInstance) {
+      visualizerInstance.resetPanelsPosition();
     }
   });
 }
