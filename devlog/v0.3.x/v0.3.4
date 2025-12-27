@@ -1,0 +1,67 @@
+# Devlog – Atualização v0.3.4
+
+Oi! Meu nome é Ítalo Fernandes (SmallerBike756) 👋  
+Hoje vim comemorar mais uma atualização do meu projeto: a **versão v0.3.4**.
+
+Antes, a versão estava na **v0.3.2**, mas o número pulou direto para **v0.3.4** porque, na prática, foram **duas grandes atualizações feitas de uma vez**.
+
+---
+
+## 🔧 Atualização 1 – Upgrade do Blockly (v10 → v12)
+
+A primeira mudança foi a **atualização do Blockly**, saindo da versão antiga (**v10**) para a versão mais moderna e atual (**v12**).
+
+O principal motivo dessa atualização foi deixar o projeto:
+- Mais **organizado**
+- Mais **acessível**
+- Preparado para **novas funcionalidades e adições** das versões recentes do Blockly
+
+Além disso, eu queria tornar o editor compatível com **plugins atuais do Blockly**, que simplesmente não existem na versão antiga.
+
+Felizmente, esse foi o processo mais tranquilo até agora: da versão 10 para a 12 **não houve muita incompatibilidade**, então a migração foi bem direta e sem grandes dores de cabeça.
+
+---
+
+## 🗂️ Atualização 2 – Organização do Código em Módulos
+
+A segunda atualização foi um pouco mais trabalhosa, mas muito necessária.
+
+Eu decidi **reorganizar completamente a estrutura do código**, focando em manutenção e escalabilidade.  
+Os arquivos principais `blocks.js` e `luaGenerators.js` foram divididos em **módulos**, organizados agora em duas pastas:
+
+- `blocks/`
+- `generators/`
+
+Com isso:
+- Fica muito mais fácil trabalhar em **categorias específicas**
+- Não é mais necessário ficar rolando centenas de linhas de código
+- Facilita bastante o uso de **IA como apoio**, sem precisar recortar código por causa de limites de tokens
+
+Essa mudança deixa o projeto muito mais limpo e preparado para crescer.
+
+---
+
+## ⏪ Atualizações Anteriores (v0.3.1 e v0.3.2)
+
+Antes dessa versão, também foram lançadas as atualizações **v0.3.1** e **v0.3.2**:
+
+### v0.3.1
+- Adicionado um **sistema de Painel de Hierarquia e Inspetor**
+- Permite visualizar mais informações dos objetos (sprites, textos, gráficos), como:
+  - Nome
+  - Visibilidade
+  - Z-index
+  - Metadados
+  - Posições, entre outros
+- Foi adicionada **paridade com a API Lua do Psych Engine**, deixando o comportamento mais fiel ao engine real
+
+### v0.3.2
+- Adicionado um sistema de **ShadowBox nos blocos do Blockly**
+- Os blocos agora possuem **valores padrão**
+- Esses valores foram baseados diretamente nos valores padrão das funções Lua do Psych Engine
+- Isso evita que o usuário precise buscar e conectar blocos de string manualmente toda vez
+
+---
+
+Hoje é **27/12/2025**  
+Feliz Natal (um pouco atrasado 😅) 🎄
