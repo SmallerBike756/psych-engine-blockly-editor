@@ -6,6 +6,13 @@ export function getToolboxXml() {
   const rawToolbox = {
     kind: 'categoryToolbox',
     contents: [
+      {
+        kind: 'search',
+        name: getString('SEARCH') || 'Buscar',
+        colour: '#5C81A6'
+      },
+      { kind: 'sep' }, // Separador visual
+      
       // ========== EVENTOS ==========
       {
         kind: 'category',

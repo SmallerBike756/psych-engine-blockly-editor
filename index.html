@@ -5,12 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Psych Engine Lua Editor</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- ✅ Prism (para fallback) -->
   <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-lua.min.js"></script>
+  
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="./styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-lua.min.js"></script>
+  
   <style>
     /* Scrollbar customizada estilo Dark Software */
     .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
@@ -82,127 +86,51 @@
     @media (max-width: 768px) {
       #viz-objects-panel, #viz-properties-panel { width: 180px; height: 35%; font-size: 10px; }
     }
-      /* Estilos para controles do painel flutuante */
-  .panel-header {
-    background: #1e293b;
-    padding: 8px 12px;
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #94a3b8;
-    cursor: move;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #334155;
-    user-select: none;
-  }
-  
-  .panel-header:active {
-    cursor: grabbing;
-  }
-  
-  .panel-content {
-    flex: 1;
-    overflow-y: auto;
-    padding: 12px;
-    background: #0f172a;
-  }
-  
-  .panel-close-btn {
-    background: transparent;
-    border: none;
-    color: #94a3b8;
-    cursor: pointer;
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 3px;
-    transition: all 0.2s;
-    font-size: 12px;
-  }
-  
-  .panel-close-btn:hover {
-    background: rgba(239, 68, 68, 0.2);
-    color: #ef4444;
-  }
-  
-  /* Melhorar responsividade dos painéis */
-  @media (max-width: 768px) {
-    .floating-panel {
-      width: 180px !important;
-      height: 200px !important;
-      font-size: 10px;
-    }
-    
-    .panel-header {
-      padding: 6px 10px;
-      font-size: 10px;
-    }
     
     .panel-content {
-      padding: 8px;
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      background: #0f172a;
     }
-  }
-  
-  /* Tornar os painéis mais visíveis quando em modo flutuante */
-  .floating-panel {
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
-    border: none; /* Sem borda no modo flutuante */
-  }
-    /* Estilos para o resize handle */
-  .panel-resize-handle:hover {
-    opacity: 1 !important;
-    background: linear-gradient(135deg, transparent 50%, #4f46e5 50%) !important;
-  }
-  
-  /* Garantir que os painéis mantenham proporção durante redimensionamento */
-  .floating-panel {
-    resize: none; /* Desabilitar resize padrão do navegador */
-    min-width: 180px;
-    min-height: 150px;
-    max-width: 90vw;
-    max-height: 90vh;
-  }
-  
-  /* Melhorar a área de arraste do cabeçalho */
-  .panel-header {
-    cursor: move !important;
-    user-select: none !important;
-  }
-  
-  .panel-header:active {
-    cursor: grabbing !important;
-  }
-  
-  /* Separar visualmente os controles do cabeçalho */
-  .panel-controls {
-    display: flex;
-    gap: 6px;
-  }
-  
-  .panel-close-btn {
-    background: transparent;
-    border: none;
-    color: #94a3b8;
-    cursor: pointer;
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 3px;
-    transition: all 0.2s;
-    font-size: 12px;
-  }
-  
-  .panel-close-btn:hover {
-    background: rgba(239, 68, 68, 0.2);
-    color: #ef4444;
-  }
+    
+    .panel-close-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3px;
+      transition: all 0.2s;
+      font-size: 12px;
+    }
+    
+    .panel-close-btn:hover {
+      background: rgba(239, 68, 68, 0.2);
+      color: #ef4444;
+    }
+    
+    /* Monaco Editor */
+    #monaco-container {
+      width: 100%;
+      height: 100%;
+      min-height: 400px;
+    }
+    
+    /* Para o fallback Prism */
+    pre.language-lua {
+      margin: 0;
+      padding: 1rem;
+      height: 100%;
+      font-size: 13px;
+      background: #0f172a;
+      color: #f1f5f9;
+      overflow: auto;
+    }
   </style>
 </head>
 
@@ -241,21 +169,16 @@
     </button>
   </div>
 
-  <div id="blocklySearchContainer" class="p-2 border-b border-slate-700 transition-smooth shrink-0">
-    <input type="text" id="blocklySearch" placeholder="Pesquisar blocos..." class="w-full p-2 rounded text-sm text-black" />
-  </div>
-
   <main class="flex-1 flex relative overflow-hidden">
       <div id="blocklyDiv" class="w-full h-full bg-slate-200 relative z-0"></div>
   
       <div id="rightPanelContainer" class="hidden sm:flex flex-col w-full sm:w-96 bg-slate-900 border-l border-slate-700 h-full absolute sm:relative z-10">
         
         <div id="codePanel" class="flex flex-col h-full w-full">
-           <div id="presetContainer" class="p-2 border-b border-slate-700 flex gap-2 text-xs overflow-x-auto custom-scrollbar shrink-0" style="background-color: rgba(128, 41, 182, 0.2);">
-              </div>
+           <div id="presetContainer" class="p-2 border-b border-slate-700 flex gap-2 text-xs overflow-x-auto custom-scrollbar shrink-0" style="background-color: rgba(128, 41, 182, 0.2);"></div>
 
            <div class="flex-1 relative overflow-auto custom-scrollbar">
-              <pre class="m-0 p-4 language-lua h-full text-sm"><code id="luaCodeOutput">-- O código aparecerá aqui...</code></pre>
+              <pre class="m-0 p-4 language-lua h-full text-sm"><code id="luaCodeOutput" class="language-lua">-- O código aparecerá aqui...</code></pre>
            </div>
            
            <div id="warningsContainer" class="hidden p-2 space-y-1 bg-slate-900 border-t border-slate-800 text-xs shrink-0"></div>
@@ -302,6 +225,10 @@
               <button id="viz-close" class="px-2 py-1 bg-red-700 hover:bg-red-600 text-white rounded transition-colors text-sm" title="Fechar">
                 <i class="fas fa-times"></i>
               </button>
+              
+                <button id="viz-refresh" class="px-2 py-1 bg-green-700 hover:bg-green-600 text-white rounded transition-colors text-sm" title="Recarregar Visualizador">
+                <i class="fas fa-sync-alt"></i>
+              </button>
             </div>
           </div>
         
@@ -333,7 +260,7 @@
               <div class="absolute bottom-3 right-3 bg-slate-800/80 px-2 py-1 rounded text-[10px] font-mono border border-slate-700 pointer-events-none">
                 <span id="viz-coords">X: 0 | Y: 0</span>
               </div>
-              <!-- Botão de reset dos painéis (após as coordenadas X:Y) -->
+              
               <div class="absolute bottom-10 right-3 flex gap-2">
                 <button id="reset-panels-btn" 
                         class="bg-slate-800/80 hover:bg-slate-700 px-2 py-1 rounded text-[10px] font-mono border border-slate-700 cursor-pointer">
@@ -343,6 +270,7 @@
             </div>
           </div>
         </div>
+      </div>
   </main>
 
   <div id="confirmModal" class="hidden fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center">
@@ -356,27 +284,94 @@
     </div>
   </div>
 
+  <!-- ✅ MODAL DE CONFIGURAÇÕES ATUALIZADO -->
   <div id="settingsModal" class="hidden fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center">
-    <div class="bg-slate-800 p-6 rounded text-white w-80">
-      <h3 class="text-lg font-bold mb-4">Configurações</h3>
+    <div class="bg-slate-800 p-6 rounded text-white w-96 max-h-[90vh] overflow-y-auto">
+      <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+        <i class="fas fa-cog"></i>
+        Configurações
+      </h3>
       
       <!-- Idioma -->
-      <label class="block text-sm mb-2">Idioma:</label>
-      <select id="lang-selector" class="w-full p-2 rounded bg-slate-700 text-white mb-4"></select>
+      <div class="mb-4">
+        <label class="block text-sm mb-2">Idioma:</label>
+        <select id="lang-selector" class="w-full p-2 rounded bg-slate-700 text-white"></select>
+      </div>
       
-      <!-- 🔧 NOVO: Checkbox para ancoragem -->
+      <!-- ✅ NOVO: Editor de Código -->
+      <div class="mb-4 p-3 bg-slate-700/50 rounded">
+        <label class="block text-sm font-bold mb-2 flex items-center gap-2">
+          <i class="fas fa-code"></i>
+          Editor de Código
+        </label>
+        <select id="setting-code-editor" class="w-full p-2 rounded bg-slate-600 text-white mb-2">
+          <option value="prism">Prism (Leve - 50KB) ⚡</option>
+          <option value="monaco">Monaco (Completo - 3MB) 🚀</option>
+        </select>
+        <div class="text-xs text-slate-400 mt-2">
+          <div id="editor-info-prism">
+            ✅ Syntax highlighting<br>
+            ✅ Mobile-friendly<br>
+            ⚠️ Sem autocomplete
+          </div>
+          <div id="editor-info-monaco" class="hidden">
+            ✅ Autocomplete inteligente<br>
+            ✅ Detecção de erros<br>
+            ✅ Minimap<br>
+            ⚠️ Maior consumo
+          </div>
+        </div>
+      </div>
+      
+      <!-- ✅ NOVO: Visualizador -->
+      <div class="mb-4 p-3 bg-slate-700/50 rounded">
+        <label class="block text-sm font-bold mb-2 flex items-center gap-2">
+          <i class="fas fa-eye"></i>
+          Visualizador
+        </label>
+        <select id="setting-visualizer" class="w-full p-2 rounded bg-slate-600 text-white mb-2">
+          <option value="canvas">Canvas Nativo (Leve) 🎨</option>
+          <option value="fabric">Fabric.js (Avançado) 🚀</option>
+        </select>
+        <div class="text-xs text-slate-400 mt-2">
+          <div id="viz-info-canvas">
+            ✅ Leve e rápido<br>
+            ✅ Funciona em todos os dispositivos<br>
+            ⚠️ Seleção manual
+          </div>
+          <div id="viz-info-fabric" class="hidden">
+            ✅ Seleção automática de objetos<br>
+            ✅ Drag & drop nativo<br>
+            ✅ Melhor performance<br>
+            ⚠️ Requer 500KB extra
+          </div>
+        </div>
+        
+        <div class="mt-3 space-y-2">
+          <label class="flex items-center gap-2 text-sm">
+            <input type="checkbox" id="setting-viz-grid" checked class="rounded">
+            <span>Mostrar grade por padrão</span>
+          </label>
+          <label class="flex items-center gap-2 text-sm">
+            <input type="checkbox" id="setting-viz-labels" checked class="rounded">
+            <span>Mostrar nomes dos objetos</span>
+          </label>
+        </div>
+      </div>
+      
+      <!-- Ancoragem -->
       <label class="flex items-center gap-2 text-sm mt-4 mb-4 p-2 bg-slate-700/50 rounded">
         <input type="checkbox" id="setting-docking" checked class="rounded">
         <span>Ativar Ancoragem de Painéis</span>
       </label>
       
       <!-- Botões -->
-      <div class="space-y-2">
+      <div class="space-y-2 mt-6">
         <button id="btn-modal-clear" class="w-full bg-red-600 hover:bg-red-700 p-2 rounded transition-colors">
           <i class="fas fa-eraser mr-2"></i>Limpar Workspace
         </button>
         <button id="settingsClose" class="w-full bg-purple-600 hover:bg-purple-700 p-2 rounded transition-colors">
-          <i class="fas fa-times mr-2"></i>Fechar
+          <i class="fas fa-check mr-2"></i>Salvar e Fechar
         </button>
       </div>
     </div>
@@ -384,11 +379,20 @@
 
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 px-3 py-2 rounded text-xs text-white shadow-lg opacity-0 transition-opacity duration-200 z-50" style="background-color: var(--color-primary);"></div>
 
-  <!-- ATUALIZADO: Blockly 12.0.0 -->
+  <!-- Scripts -->
   <script src="https://unpkg.com/blockly@12.0.0/blockly.min.js"></script>
   <script src="https://unpkg.com/blockly@12.0.0/msg/pt-br.js"></script>
   <script src="https://unpkg.com/blockly@12.0.0/javascript_compressed.js"></script>
   <script src="https://unpkg.com/blockly@12.0.0/lua_compressed.js"></script>
+  
+  <!-- TOOLBOX SEARCH -->
+  <script src="https://unpkg.com/@blockly/toolbox-search@3.1.5/dist/index.js"></script>
+  
+  <!-- FileSaver.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  
+  <!-- Fabric.js (carregado dinamicamente se necessário) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
   
   <script src="./floating-docking-system.js"></script>
   <script type="module" src="./i18n.js"></script>

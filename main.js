@@ -4,13 +4,17 @@ import { getToolboxXml } from './toolbox-config.js';
 import { presets } from './presets.js';
 import { getString, setLanguage, getLanguage, translateDom, LANGUAGES } from './i18n.js';
 import { PsychVisualizer } from './visualizer.js';
+import { PsychVisualizerFabric } from './visualizer-fabric.js';
+import { CodeEditorManager } from './code-editor-manager.js';
 
 
 // Global state tracking if the workspace has unsaved changes (used for confirmations)
 let workspaceDirty = false;
 let workspace = null;
 let visualizerInstance = null;
-let dockingEnabled = true; // 🔧 NOVO: Estado da ancoragem
+let currentVisualizerType = 'canvas';
+let dockingEnabled = true;
+let codeEditorManager = null;
 
 // Toast simples em vez de alert()
 function showToast(message) {
@@ -39,6 +43,14 @@ function showConfirmation(messageKey, action) {
   // Clean up previous event listeners
   confirmOk.onclick = null;
   confirmCancel.onclick = null;
+  
+  
+  const vizSelector = document.getElementById('setting-visualizer');
+  if (vizSelector) {
+    vizSelector.addEventListener('change', (e) => {
+      updateVisualizerInfo(e.target.value);
+    });
+  }
 
   // Show modal with smooth transition
   modal.classList.remove('hidden');
@@ -62,6 +74,33 @@ function showConfirmation(messageKey, action) {
     };
     confirmCancel.onclick = () => cleanup(false);
   });
+}
+
+// ============================================
+// NOVO: Configuração do Plugin de Busca
+// ============================================
+function initToolboxSearch() {
+  if (!workspace || typeof ToolboxSearch === 'undefined') {
+    console.warn('⚠️ Plugin Toolbox Search não encontrado');
+    return;
+  }
+
+  try {
+    // ✅ CORREÇÃO: Inicializar corretamente conforme documentação
+    // O plugin já funciona automaticamente quando há uma categoria 'search' na toolbox
+    // Não precisamos instanciar manualmente
+    
+    console.log('✅ Plugin Toolbox Search inicializado automaticamente');
+    
+    // Opcional: Configurar comportamento adicional se necessário
+    workspace.registerToolboxCategoryCallback('SEARCH', function() {
+      // Esta função é chamada quando a categoria de busca é clicada
+      return [];
+    });
+    
+  } catch (error) {
+    console.error('❌ Erro ao inicializar Toolbox Search:', error);
+  }
 }
 
 // ===== SISTEMA DE VALIDAÇÃO COMPLETO =====
@@ -541,6 +580,118 @@ function updateBlocklyFromPreview(tag, newX, newY) {
   }
 }
 
+// ============================================
+// NOVAS FUNÇÕES: Atualizar informações dos editores e visualizadores
+// ============================================
+
+function updateEditorInfo(editorType) {
+  const prismInfo = document.getElementById('editor-info-prism');
+  const monacoInfo = document.getElementById('editor-info-monaco');
+  
+  if (prismInfo && monacoInfo) {
+    if (editorType === 'prism') {
+      prismInfo.classList.remove('hidden');
+      monacoInfo.classList.add('hidden');
+    } else if (editorType === 'monaco') {
+      prismInfo.classList.add('hidden');
+      monacoInfo.classList.remove('hidden');
+    }
+  }
+}
+
+function updateVisualizerInfo(vizType) {
+  const canvasInfo = document.getElementById('viz-info-canvas');
+  const fabricInfo = document.getElementById('viz-info-fabric');
+  
+  if (canvasInfo && fabricInfo) {
+    if (vizType === 'canvas') {
+      canvasInfo.classList.remove('hidden');
+      fabricInfo.classList.add('hidden');
+    } else if (vizType === 'fabric') {
+      canvasInfo.classList.add('hidden');
+      fabricInfo.classList.remove('hidden');
+    }
+  }
+}
+
+// ============================================
+// Adicione também esta função para configurar o visualizador
+// ============================================
+
+function initVisualizer() {
+  const vizType = localStorage.getItem('psych_blockly_visualizer') || 'canvas';
+  currentVisualizerType = vizType;
+  
+  // Destruir visualizador existente se houver
+  if (visualizerInstance) {
+    // Limpar referências
+    if (visualizerInstance.fabricCanvas) {
+      visualizerInstance.fabricCanvas.dispose();
+    }
+    visualizerInstance = null;
+  }
+  
+  // Criar novo visualizador baseado no tipo
+  const vizContainer = document.getElementById('viz-container');
+  if (vizContainer) {
+    // Limpar canvas existente
+    const oldCanvas = document.getElementById('viz-canvas');
+    if (oldCanvas) {
+      oldCanvas.remove();
+    }
+    
+    // Criar novo canvas
+    const canvas = document.createElement('canvas');
+    canvas.id = 'viz-canvas';
+    canvas.className = 'w-full h-full cursor-grab';
+    vizContainer.prepend(canvas);
+    
+    // Inicializar visualizador apropriado
+    if (vizType === 'fabric' && typeof fabric !== 'undefined') {
+      try {
+        visualizerInstance = new PsychVisualizerFabric('viz-canvas', 'viz-container', dockingEnabled);
+        console.log('✅ Visualizador Fabric.js inicializado');
+      } catch (error) {
+        console.error('Erro ao inicializar Fabric.js:', error);
+        // Fallback para canvas
+        visualizerInstance = new PsychVisualizer('viz-canvas', 'viz-container', dockingEnabled);
+        console.log('✅ Visualizador Canvas (fallback) inicializado');
+      }
+    } else {
+      visualizerInstance = new PsychVisualizer('viz-canvas', 'viz-container', dockingEnabled);
+      console.log('✅ Visualizador Canvas nativo inicializado');
+    }
+    
+    // Configurar callback para atualizar Blockly
+    visualizerInstance.onObjectMovedCallback = (tag, x, y) => {
+      updateBlocklyFromPreview(tag, x, y);
+    };
+    
+    // Aplicar configurações salvas
+    const savedGrid = localStorage.getItem('psych_blockly_viz_grid');
+    const savedLabels = localStorage.getItem('psych_blockly_viz_labels');
+    
+    if (savedGrid !== null) {
+      visualizerInstance.showGrid = savedGrid === 'true';
+      if (visualizerInstance.drawGrid) {
+        visualizerInstance.drawGrid();
+      }
+    }
+    
+    if (savedLabels !== null && visualizerInstance.showLabels !== undefined) {
+      visualizerInstance.showLabels = savedLabels === 'true';
+    }
+    
+    // Atualizar visualizador com código atual
+    if (workspace) {
+      const currentCode = safeGenerateCode();
+      visualizerInstance.updateFromCode(currentCode);
+      visualizerInstance.resize();
+      updateObjectsCount();
+    }
+  }
+}
+
 function toggleVisualizer(show) {
   const codePanelDiv = document.getElementById('codePanel');
   const visualizerPanelDiv = document.getElementById('visualizerPanel');
@@ -550,25 +701,21 @@ function toggleVisualizer(show) {
     visualizerPanelDiv.classList.remove('hidden');
     visualizerPanelDiv.classList.add('flex');
     
-    // Inicializar visualizador se não existir
+    // ✅ MODIFICADO: Usar função de inicialização
     if (!visualizerInstance) {
-      // 🔧 PASSAR A CONFIGURAÇÃO DE ANCORAGEM
-      visualizerInstance = new PsychVisualizer('viz-canvas', 'viz-container', dockingEnabled);
-      
-      window.visualizerInstance = visualizerInstance;
-     
-      visualizerInstance.onObjectMovedCallback = (tag, x, y) => {
-        updateBlocklyFromPreview(tag, x, y);
-      };
+      initVisualizer();
     }
     
-    // Forçar atualização com o código atual
-    const currentCode = safeGenerateCode();
-    visualizerInstance.updateFromCode(currentCode);
-    visualizerInstance.resize();
-    updateObjectsCount();
+    window.visualizerInstance = visualizerInstance;
     
-    // Atualizar estado do botão
+    // Atualizar visualizador com código atual
+    if (visualizerInstance && workspace) {
+      const currentCode = safeGenerateCode();
+      visualizerInstance.updateFromCode(currentCode);
+      visualizerInstance.resize();
+      updateObjectsCount();
+    }
+    
     const btnVisualizer = document.getElementById('btn-visualizer');
     if (btnVisualizer) {
       btnVisualizer.classList.add('ring-2', 'ring-white');
@@ -593,37 +740,123 @@ function updateObjectsCount() {
   }
 }
 
-// 🔧 ATUALIZADO: Carregar configurações com fallback
 function loadSettings() {
+  // Docking
   const savedDocking = localStorage.getItem('psych_blockly_docking');
   if (savedDocking !== null) {
     dockingEnabled = savedDocking === 'true';
   } else {
-    dockingEnabled = true; // Valor padrão
+    dockingEnabled = true;
   }
   
-  // Aplicar ao checkbox
   const dockingCheckbox = document.getElementById('setting-docking');
   if (dockingCheckbox) {
     dockingCheckbox.checked = dockingEnabled;
   }
+  
+  // ✅ NOVO: Editor de código
+  const savedEditor = localStorage.getItem('psych_blockly_editor') || 'prism';
+  const editorSelector = document.getElementById('setting-code-editor');
+  if (editorSelector) {
+    editorSelector.value = savedEditor;
+    updateEditorInfo(savedEditor); // ✅ CHAMADA CORRIGIDA
+  }
+  
+  // ✅ NOVO: Visualizador
+  const savedVisualizer = localStorage.getItem('psych_blockly_visualizer') || 'canvas';
+  currentVisualizerType = savedVisualizer;
+  const vizSelector = document.getElementById('setting-visualizer');
+  if (vizSelector) {
+    vizSelector.value = savedVisualizer;
+    updateVisualizerInfo(savedVisualizer); // ✅ CHAMADA CORRIGIDA
+  }
+  
+  // ✅ NOVO: Configurações do visualizador
+  const savedGrid = localStorage.getItem('psych_blockly_viz_grid');
+  const gridCheckbox = document.getElementById('setting-viz-grid');
+  if (gridCheckbox) {
+    gridCheckbox.checked = savedGrid !== 'false';
+  }
+  
+  const savedLabels = localStorage.getItem('psych_blockly_viz_labels');
+  const labelsCheckbox = document.getElementById('setting-viz-labels');
+  if (labelsCheckbox) {
+    labelsCheckbox.checked = savedLabels !== 'false';
+  }
 }
 
-// 🔧 ATUALIZADO: Função para salvar configurações
 function saveSettings() {
+  // Docking
   const dockingCheckbox = document.getElementById('setting-docking');
   if (dockingCheckbox) {
     const newDockingEnabled = dockingCheckbox.checked;
     localStorage.setItem('psych_blockly_docking', newDockingEnabled);
     dockingEnabled = newDockingEnabled;
     
-    // Aplicar ao visualizador se existir
     if (visualizerInstance) {
       visualizerInstance.setDockingEnabled(newDockingEnabled);
     }
-    
-    showToast(newDockingEnabled ? '🔧 Docking ativado' : '🔧 Docking desativado');
   }
+  
+  // ✅ NOVO: Editor de código
+  const editorSelector = document.getElementById('setting-code-editor');
+  if (editorSelector && codeEditorManager) {
+    const newEditor = editorSelector.value;
+    const currentEditor = codeEditorManager.getCurrentEditorType();
+    
+    if (newEditor !== currentEditor) {
+      // Trocar editor imediatamente
+      codeEditorManager.switchEditor(newEditor).then(() => {
+        showToast(`✅ Editor alterado para ${newEditor === 'monaco' ? 'Monaco' : 'Prism'}`);
+      });
+    }
+  }
+  
+  // ✅ NOVO: Visualizador
+  const vizSelector = document.getElementById('setting-visualizer');
+  if (vizSelector) {
+    const newVisualizer = vizSelector.value;
+    
+    if (newVisualizer !== currentVisualizerType) {
+      localStorage.setItem('psych_blockly_visualizer', newVisualizer);
+      currentVisualizerType = newVisualizer;
+      
+      // Destruir visualizador atual
+      if (visualizerInstance) {
+        visualizerInstance = null;
+      }
+      
+      showToast('✅ Visualizador atualizado! Reabra o preview.');
+    }
+  }
+  
+  // ✅ NOVO: Configurações do visualizador
+  const gridCheckbox = document.getElementById('setting-viz-grid');
+  if (gridCheckbox) {
+    localStorage.setItem('psych_blockly_viz_grid', gridCheckbox.checked);
+    if (visualizerInstance) {
+      visualizerInstance.showGrid = gridCheckbox.checked;
+      visualizerInstance.drawGrid();
+      if (visualizerInstance.fabricCanvas) {
+        visualizerInstance.fabricCanvas.renderAll();
+      } else {
+        visualizerInstance.render();
+      }
+    }
+  }
+  
+  const labelsCheckbox = document.getElementById('setting-viz-labels');
+  if (labelsCheckbox) {
+    localStorage.setItem('psych_blockly_viz_labels', labelsCheckbox.checked);
+    if (visualizerInstance) {
+      visualizerInstance.showLabels = labelsCheckbox.checked;
+      // Reprocessar código para aplicar mudança
+      const currentCode = safeGenerateCode();
+      visualizerInstance.updateFromCode(currentCode);
+    }
+  }
+  
+  showToast('⚙️ Configurações salvas!');
 }
 
 // --- WORKSPACE CREATION AND LIFECYCLE MANAGEMENT ---
@@ -786,71 +1019,73 @@ function safeGenerateCode() {
 
 function updateCode(workspaceInstance) {
   const code = safeGenerateCode();
-  luaCodeOutput.textContent = code;
-  if (window.Prism) window.Prism.highlightElement(luaCodeOutput);
+  
+  // ✅ Usar o codeEditorManager como principal
+  if (codeEditorManager) {
+    codeEditorManager.updateCode(workspaceInstance);
+  } else {
+    // Fallback para Monaco se disponível, senão fallback direto
+    if (monacoLoaded && monacoEditor) {
+      try {
+        monacoEditor.setValue(code);
+      } catch (error) {
+        console.warn('Erro no Monaco, usando fallback:', error);
+        updateCodeFallback(code);
+      }
+    } else {
+      updateCodeFallback(code);
+    }
+  }
 
-  // ATUALIZAÇÃO DO VISUALIZADOR EM TEMPO REAL
+  // ATUALIZAÇÃO DO VISUALIZADOR
   const visualizerPanelDiv = document.getElementById('visualizerPanel');
   if (visualizerInstance && !visualizerPanelDiv?.classList.contains('hidden')) {
     visualizerInstance.updateFromCode(code);
     updateObjectsCount();
   }
 
+  // VALIDAÇÃO
   const { warnings, errors } = validateWorkspace(workspaceInstance);
   const warningsContainer = document.getElementById('warningsContainer');
 
   if (warningsContainer) {
     if (warnings.length > 0 || errors.length > 0) {
-      const allMessages = [...errors, ...warnings];
-
-      const html = allMessages
-        .map(item => {
-          const bgColor =
-            item.type === 'error'
-              ? 'bg-red-900/30 border-red-500'
-              : 'bg-yellow-900/30 border-yellow-500';
-          const textColor =
-            item.type === 'error' ? 'text-red-300' : 'text-yellow-300';
-
-          // Use Font Awesome icons instead of emojis
-          const iconMap = {
-              '⚠️': '<i class="fas fa-exclamation-triangle"></i>',
-              '🖼️': '<i class="fas fa-image"></i>',
-              '🎬': '<i class="fas fa-film"></i>',
-              '💔': '<i class="fas fa-heart-broken"></i>',
-              '⏱️': '<i class="fas fa-clock"></i>',
-              '🐌': '<i class="fas fa-snail"></i>',
-              '🔁': '<i class="fas fa-sync-alt"></i>',
-              '⏰': '<i class="fas fa-hourglass-half"></i>',
-              '🔧': '<i class="fas fa-wrench"></i>',
-              '🎭': '<i class="fas fa-mask"></i>',
-              '🐢': '<i class="fas fa-pause"></i>',
-              '🎨': '<i class="fas fa-paint-brush"></i>',
-              '❌': '<i class="fas fa-times-circle"></i>',
-              '✅': '<i class="fas fa-check-circle"></i>',
-          }
-
-          const iconHtml = iconMap[item.icon] || item.icon;
-
-          return `
-        <div class="flex items-start gap-2 ${textColor} ${bgColor} p-2 rounded text-sm border-l-4 transition-smooth">
-          <span class="text-lg pt-0.5">${iconHtml}</span>
-          <span>${item.msg}</span>
-        </div>
-      `;
-        })
-        .join('');
-
-      warningsContainer.innerHTML = html;
+      warningsContainer.innerHTML = '';
+      [...errors, ...warnings].forEach(item => {
+        const div = document.createElement('div');
+        div.className = `flex items-center gap-2 p-2 rounded text-sm border-l-4 transition-smooth ${
+          item.type === 'error' 
+            ? 'text-red-300 bg-red-900/30 border-red-500' 
+            : 'text-yellow-300 bg-yellow-900/30 border-yellow-500'
+        }`;
+        
+        // Definir ícone baseado no tipo
+        const icon = item.icon || (item.type === 'error' 
+          ? '<i class="fas fa-exclamation-circle"></i>' 
+          : '<i class="fas fa-exclamation-triangle"></i>');
+          
+        div.innerHTML = `<span class="text-lg pt-0.5">${icon}</span><span>${item.msg}</span>`;
+        warningsContainer.appendChild(div);
+      });
       warningsContainer.classList.remove('hidden');
     } else {
       warningsContainer.innerHTML = `
-      <div class="flex items-center gap-2 text-green-300 bg-green-900/30 p-2 rounded text-sm border-l-4 border-green-500 transition-smooth">
-        <span class="text-lg pt-0.5"><i class="fas fa-check-circle"></i></span>
-        <span>${getString('WARNING_CLEAN_MSG') || 'Nenhum problema detectado!'}</span>
-      </div>
-    `;
+        <div class="flex items-center gap-2 text-green-300 bg-green-900/30 p-2 rounded text-sm border-l-4 border-green-500 transition-smooth">
+          <span class="text-lg pt-0.5"><i class="fas fa-check-circle"></i></span>
+          <span>${getString('WARNING_CLEAN_MSG') || 'Nenhum problema detectado!'}</span>
+        </div>
+      `;
       warningsContainer.classList.remove('hidden');
+    }
+  }
+}
+
+function updateCodeFallback(code) {
+  const luaCodeOutput = document.getElementById('luaCodeOutput');
+  if (luaCodeOutput) {
+    luaCodeOutput.textContent = code;
+    if (window.Prism) {
+      window.Prism.highlightElement(luaCodeOutput);
     }
   }
 }
@@ -880,6 +1115,11 @@ function applyTheme(theme, workspaceInstance) {
     if (icon) {
       icon.className = isLight ? 'fas fa-moon' : 'fas fa-sun';
     }
+  }
+  
+  // ✅ Usar CodeEditorManager
+  if (codeEditorManager) {
+    codeEditorManager.applyTheme(theme);
   }
   
   // Salva a preferência
@@ -974,6 +1214,22 @@ if (langSelector) {
   });
 }
 
+// Listener para mudança de editor
+const editorSelector = document.getElementById('setting-code-editor');
+if (editorSelector) {
+  editorSelector.addEventListener('change', (e) => {
+    updateEditorInfo(e.target.value);
+  });
+}
+
+// Listener para mudança de visualizador
+const vizSelector = document.getElementById('setting-visualizer');
+if (vizSelector) {
+  vizSelector.addEventListener('change', (e) => {
+    updateVisualizerInfo(e.target.value);
+  });
+}
+
 // Clear Workspace Button (Header)
 const btnClear = document.getElementById('btn-clear');
 if (btnClear) {
@@ -1011,62 +1267,62 @@ const btnSave = document.getElementById('btn-save');
 const btnLoad = document.getElementById('btn-load');
 const fileInput = document.getElementById('file-input');
 const btnCopy = document.getElementById('btn-copy');
+const btnScreenshot = document.getElementById('viz-screenshot');
 
 if (btnSave) {
-  btnSave.addEventListener('click', () => {
-    // Gerar XML do workspace
+  btnSave.addEventListener('click', async () => {
     const xml = Blockly.Xml.workspaceToDom(workspace);
     const xmlText = Blockly.Xml.domToText(xml);
-    
-    // Gerar código Lua
     const lua = safeGenerateCode();
     
-    const JSZipLib = window.JSZip || null;
+    const JSZipLib = window.JSZip;
+    
     if (JSZipLib) {
+      // ✅ NOVO: Com FileSaver.js (3 linhas vs 8!)
       const zip = new JSZipLib();
       zip.file('script.xml', xmlText);
       zip.file('script.lua', lua);
-      zip.file('README.txt', 'Importe o script.xml no Blockly ou use o script.lua diretamente no Psych Engine.');
-      zip.generateAsync({ type: 'blob' }).then(blob => {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'psych_script.zip';
-        a.click();
-        URL.revokeObjectURL(a.href); // Liberar memória
-      });
-      workspaceDirty = false;
-      showToast(getString('TOAST_SAVE_PROJECT'));
+      zip.file('README.txt', 
+        'Psych Engine Blockly Script\n\n' +
+        '- script.xml: Importe no editor Blockly\n' +
+        '- script.lua: Use diretamente no Psych Engine (pasta mods/scripts/)\n\n' +
+        'Gerado em: ' + new Date().toLocaleString('pt-BR')
+      );
+      
+      const blob = await zip.generateAsync({ type: 'blob' });
+      saveAs(blob, `psych_script_${Date.now()}.zip`); // ✅ 1 LINHA!
+      
     } else {
-      // Fallback: salvar apenas XML
+      // Fallback: salvar só XML
       const blob = new Blob([xmlText], { type: 'text/xml' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'script_psych.xml';
-      a.click();
-      URL.revokeObjectURL(a.href); // Liberar memória
-      workspaceDirty = false;
-      showToast(getString('TOAST_SAVE_XML'));
+      saveAs(blob, `script_psych_${Date.now()}.xml`); // ✅ 1 LINHA!
     }
+    
+    workspaceDirty = false;
+    showToast(getString('TOAST_SAVE_PROJECT'));
   });
 }
 
 if (btnCopy) {
-  btnCopy.addEventListener('click', () => {
+  btnCopy.addEventListener('click', async () => {
     const code = safeGenerateCode();
+    
+    // Tentar clipboard primeiro
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(code).then(
-        () => showToast(getString('TOAST_COPIED')),
-        () => showToast('Não foi possível copiar')
-      );
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast(getString('TOAST_COPIED'));
+      } catch (err) {
+        // ✅ NOVO: Se clipboard falhar (mobile), baixa arquivo
+        const blob = new Blob([code], { type: 'text/plain' });
+        saveAs(blob, `script_${Date.now()}.lua`);
+        showToast('📥 Código salvo como arquivo (clipboard não disponível)');
+      }
     } else {
-      // Fallback
-      const area = document.createElement('textarea');
-      area.value = code;
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand('copy');
-      document.body.removeChild(area);
-      showToast(getString('TOAST_COPIED'));
+      // ✅ NOVO: Mobile sem Clipboard API
+      const blob = new Blob([code], { type: 'text/plain' });
+      saveAs(blob, `script_${Date.now()}.lua`);
+      showToast('📥 Código baixado (copiar não suportado neste dispositivo)');
     }
   });
 }
@@ -1093,6 +1349,16 @@ if (fileInput) {
 
     // Reset file input value to allow loading the same file again if canceled/failed
     e.target.value = '';
+  });
+}
+
+if (btnScreenshot) {
+  btnScreenshot.addEventListener('click', () => {
+    const canvas = document.getElementById('viz-canvas');
+    canvas.toBlob((blob) => {
+      saveAs(blob, `visualizer_${Date.now()}.png`);
+      showToast('📸 Screenshot salva!');
+    });
   });
 }
 
@@ -1182,72 +1448,6 @@ if (vizFullscreenBtn) {
   });
 }
 
-// --- Search Bar Implementation ---
-const blocklySearch = document.getElementById('blocklySearch');
-if (blocklySearch) {
-  blocklySearch.addEventListener('input', (e) => {
-      const query = e.target.value.toLowerCase();
-      
-      // Simple debounce for search input
-      clearTimeout(blocklySearch.timer);
-      blocklySearch.timer = setTimeout(() => {
-          
-          if (!query) {
-              // Restore original toolbox
-              workspace.updateToolbox(getToolboxXml());
-              return;
-          }
-
-          // Generate a filtered toolbox (retains structure, filters blocks by label/type/tooltip)
-          const originalToolbox = getToolboxXml();
-          const filteredToolbox = {
-              kind: 'categoryToolbox',
-              contents: []
-          };
-          
-          originalToolbox.contents.forEach(category => {
-              if (category.kind !== 'category') {
-                  // Keep separators and non-category items
-                  filteredToolbox.contents.push(category);
-                  return;
-              }
-              
-              const filteredContents = [];
-              let categoryMatch = false;
-              
-              category.contents.forEach(item => {
-                  if (item.kind === 'block') {
-                      const blockType = item.type;
-                      const blockDefinition = Blockly.Blocks[blockType];
-                      
-                      // Check for match in type or block text (approximation via definition)
-                      // This is a weak spot, ideally we need the rendered text in the current language. 
-                      // For now, check block type and generic init text content if available.
-                      const blockText = blockDefinition ? (blockDefinition.init.toString().toLowerCase() + ' ' + (blockDefinition.tooltip || '').toLowerCase()) : '';
-                      
-                      if (blockType.toLowerCase().includes(query) || blockText.includes(query)) {
-                          filteredContents.push(item);
-                          categoryMatch = true;
-                      }
-                  } else if (item.kind === 'label' || item.kind === 'sep') {
-                      // Keep labels/seps for structure within filtered categories
-                      filteredContents.push(item);
-                  }
-              });
-              
-              if (categoryMatch || category.name.toLowerCase().includes(query)) {
-                  // Only show category if it or its contents match
-                  const newCategory = {...category, contents: filteredContents.length > 0 ? filteredContents : []};
-                  filteredToolbox.contents.push(newCategory);
-              }
-          });
-          
-          workspace.updateToolbox(filteredToolbox);
-          
-      }, 200);
-  });
-}
-
 // Confirmation before closing/unloading
 window.addEventListener('beforeunload', (e) => {
     if (workspace && workspaceDirty) {
@@ -1260,15 +1460,17 @@ window.addEventListener('beforeunload', (e) => {
 
 // Ajuste de tamanho em resize
 window.addEventListener('resize', () => {
-  if (workspace) {
-    Blockly.svgResize(workspace);
+  if (workspace) Blockly.svgResize(workspace);
+  
+  // ✅ Usar CodeEditorManager
+  if (codeEditorManager) {
+    codeEditorManager.resize();
   }
-  if (visualizerInstance) {
-    visualizerInstance.resize();
-  }
+  
+  if (visualizerInstance) visualizerInstance.resize();
 });
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   // Registrar blocos
   registerFnfBlocks(Blockly);
   registerLuaGenerators(Blockly);
@@ -1303,8 +1505,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Inicializar plugin de busca
+  initToolboxSearch();
+
   // Carregar configurações
   loadSettings();
+  
+   // Inicializar CodeEditorManager
+  codeEditorManager = new CodeEditorManager();
+  await codeEditorManager.init(); 
   
   // Adicionar listener para o checkbox
   const dockingCheckbox = document.getElementById('setting-docking');
