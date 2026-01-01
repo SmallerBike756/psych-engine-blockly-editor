@@ -1,21 +1,56 @@
-## 🔄 Atualização v0.3.4
+Changelog
 
-### ✨ Novidades
-- Atualização do Blockly da versão **v10 para v12**
-- Compatibilidade com plugins mais recentes do Blockly
+Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 
-### 🗂️ Mudanças
-- Reorganização completa do código-fonte
-- Os arquivos `blocks.js` e `luaGenerators.js` foram substituídos por:
-  - Pasta `blocks/` com módulos separados por categoria
-  - Pasta `generators/` com geradores Lua modularizados
-- Código mais limpo, organizado e fácil de manter
+O formato segue vagamente o Keep a Changelog e versionamento semântico.
 
-### 🛠️ Melhorias
-- Estrutura interna preparada para futuras expansões
-- Melhor fluxo de desenvolvimento e manutenção
-- Pequenos ajustes gerais em diferentes partes do projeto
 
-### 🐞 Correções
-- Correções de pequenos bugs
-- Melhorias pontuais de estabilidade
+---
+
+v0.3.5 – Custom Control Update
+
+Added
+
+Barra de pesquisa funcional para localizar blocos/itens com mais rapidez.
+
+Novo painel de Configurações.
+
+Opção para alternar entre editores de código:
+
+Prism (leve, rápido, focado em leitura)
+
+Monaco Editor (completo, recursos avançados de edição)
+
+
+Opção para alternar entre visualizadores de cena:
+
+Canvas (padrão, estável)
+
+Fabric.js (experimental)
+
+
+
+Changed
+
+Estrutura interna preparada para suportar múltiplos editores e visualizadores.
+
+Fluxo de uso mais flexível, permitindo que cada usuário escolha as ferramentas que prefere.
+
+
+Experimental
+
+Fabric.js Scene Viewer
+
+Pode apresentar bugs, instabilidade ou mudanças futuras.
+
+Usado principalmente para testes de performance e interação.
+
+
+
+Notes
+
+Esta atualização marca o início da personalização real do editor, dando mais controle ao usuário sem comprometer a simplicidade para iniciantes.
+
+
+
+---
